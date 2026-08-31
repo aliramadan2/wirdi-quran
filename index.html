@@ -118,6 +118,16 @@ label{display:block;font-weight:800;margin:12px 0 5px}input,select{width:100%;mi
  .mushafPaper.turn-prev-out,.mushafPaper.turn-prev-in{animation-duration:.01ms!important}
 }
 
+
+.readerSelectBar{
+ display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;
+ margin:0 0 9px;padding:8px 10px;background:var(--card);
+ border:1px solid var(--line);border-radius:15px;
+}
+.readerSelectBar label{margin:0;font-size:12px;color:var(--muted);font-weight:800}
+.readerSelectBar select{min-height:40px;padding:7px 9px}
+.continuousPill{font-size:11px;white-space:nowrap}
+
 @media(max-width:480px){.app{padding-left:9px;padding-right:9px}.reviewCard{grid-template-columns:60px 1fr auto}.juzGrid{grid-template-columns:repeat(5,1fr);gap:5px}.juz{padding:8px 2px}}
 </style>
 </head>
@@ -146,6 +156,24 @@ label{display:block;font-weight:800;margin:12px 0 5px}input,select{width:100%;mi
 
 <section id="mushaf" class="view">
  <div class="mushafShell">
+  <div class="readerSelectBar">
+   <label for="mushafReciter">القارئ</label>
+   <select id="mushafReciter">
+    <option value="ar.alafasy">مشاري راشد العفاسي</option>
+    <option value="ar.husary">محمود خليل الحصري</option>
+    <option value="ar.minshawi">محمد صديق المنشاوي — مرتل</option>
+    <option value="ar.minshawimujawwad">محمد صديق المنشاوي — مجود</option>
+    <option value="ar.sudais">عبد الرحمن السديس</option>
+    <option value="ar.shuraim">سعود الشريم</option>
+    <option value="ar.abdulbasit">عبد الباسط عبد الصمد — مرتل</option>
+    <option value="ar.abdulbasitmujawwad">عبد الباسط عبد الصمد — مجود</option>
+    <option value="ar.ajamy">أحمد بن علي العجمي</option>
+    <option value="ar.muhammadayoub">محمد أيوب</option>
+    <option value="ar.hudhaify">علي الحذيفي</option>
+    <option value="ar.muhammadjibreel">محمد جبريل</option>
+   </select>
+   <span class="pill continuousPill">تشغيل متواصل</span>
+  </div>
   <div class="mushafTop">
    <button id="nextPage" class="iconBtn">›</button>
    <button id="pageJump" class="pageJump">صفحة <span id="pageNumberTop">1</span> من 604</button>
@@ -192,13 +220,6 @@ label{display:block;font-weight:800;margin:12px 0 5px}input,select{width:100%;mi
   <button id="gotoWardBtn" class="btn soft">ارجع لورد اليوم</button>
   <button id="markWardDoneBtn" class="btn primary">تم حفظ الورد</button>
  </div>
- <label>القارئ</label>
- <select id="reciter">
-  <option value="ar.alafasy">مشاري العفاسي</option>
-  <option value="ar.husary">محمود خليل الحصري</option>
-  <option value="ar.minshawi">محمد صديق المنشاوي</option>
-  <option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد</option>
- </select>
  <div class="simpleNote" style="margin-top:12px">التسميع والاختبارات والمتشابهات لم تُحذف من بياناتك، لكن أخرجناها من الواجهة الأساسية حتى يكون التطبيق بسيطًا.</div>
 </div></div>
 
@@ -293,7 +314,7 @@ function renderProgress(){
  $('finishDate').textContent=fmt(addDays(localISO(),PLAN.length-d));
  let h='';for(let j=1;j<=30;j++){const a=PLAN.filter(x=>x.juz===j),c=a.filter(x=>state.done[x.day]).length,p=a.length?Math.round(c/a.length*100):0;h+=`<div class="juz"><strong>${j}</strong><small>${c}/${a.length}</small><div class="mini"><span style="width:${p}%"></span></div></div>`}$('juzGrid').innerHTML=h;
 }
-function renderAll(){applyTheme();renderToday();renderProgress();$('mode').value=state.mode||'flex';$('startDate').value=state.startDate||DEFAULT_START;$('theme').value=state.theme||'system';$('reciter').value=state.reciter||'ar.alafasy'}
+function renderAll(){applyTheme();renderToday();renderProgress();$('mode').value=state.mode||'flex';$('startDate').value=state.startDate||DEFAULT_START;$('theme').value=state.theme||'system';$('mushafReciter').value=AUDIO_CFG[state.reciter]?state.reciter:'ar.alafasy'}
 
 function activateTab(id){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');
@@ -380,12 +401,32 @@ function toggleVerseHidden(k){document.querySelectorAll(`[data-verse="${k}"]`).f
 
 const AYAH_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const AUDIO_CFG={
- 'ar.alafasy':{edition:'ar.alafasy',rates:[128,64]},
- 'ar.husary':{edition:'ar.husary',rates:[128,64]},
- 'ar.minshawi':{edition:'ar.minshawi',rates:[128,64]},
- 'ar.abdulbasitmurattal':{edition:'ar.abdulbasit',rates:[192,128,64]},
- 'ar.abdulbasit':{edition:'ar.abdulbasit',rates:[192,128,64]}
+ 'ar.alafasy':{rates:[128,64]},
+ 'ar.husary':{rates:[128,64]},
+ 'ar.minshawi':{rates:[128,64]},
+ 'ar.minshawimujawwad':{rates:[64,128]},
+ 'ar.sudais':{rates:[192,128,64]},
+ 'ar.shuraim':{rates:[128,64]},
+ 'ar.abdulbasit':{rates:[192,128,64]},
+ 'ar.abdulbasitmujawwad':{rates:[192,128,64]},
+ 'ar.ajamy':{rates:[128,64]},
+ 'ar.muhammadayoub':{rates:[128,64]},
+ 'ar.hudhaify':{rates:[128,64]},
+ 'ar.muhammadjibreel':{rates:[128,64]}
 };
+
+const LEGACY_RECITER_MAP={
+ 'Alafasy_64kbps':'ar.alafasy',
+ 'Husary_64kbps':'ar.husary',
+ 'Minshawy_Mujawwad_64kbps':'ar.minshawimujawwad',
+ 'Minshawy_Murattal_128kbps':'ar.minshawi',
+ 'Abdul_Basit_Murattal_64kbps':'ar.abdulbasit',
+ 'ar.abdulbasitmurattal':'ar.abdulbasit',
+ 'ar.abdurrahmaansudais':'ar.sudais'
+};
+if(LEGACY_RECITER_MAP[state.reciter])state.reciter=LEGACY_RECITER_MAP[state.reciter];
+if(!AUDIO_CFG[state.reciter])state.reciter='ar.alafasy';
+
 function globalAyahNumber(k){
  const [surah,ayah]=k.split(':').map(Number);
  let n=ayah;
@@ -394,14 +435,62 @@ function globalAyahNumber(k){
 }
 function audioCandidates(k){
  const n=globalAyahNumber(k);
- const cfg=AUDIO_CFG[state.reciter]||AUDIO_CFG['ar.alafasy'];
- return cfg.rates.map(rate=>`https://cdn.islamic.network/quran/audio/${rate}/${cfg.edition}/${n}.mp3`);
+ const edition=AUDIO_CFG[state.reciter]?state.reciter:'ar.alafasy';
+ const cfg=AUDIO_CFG[edition];
+ return cfg.rates.map(rate=>`https://cdn.islamic.network/quran/audio/${rate}/${edition}/${n}.mp3`);
 }
 function verseLabel(k){
  const [s,a]=k.split(':').map(Number);
  const n=Object.keys(SURAH_NUM).find(x=>SURAH_NUM[x]===s)||('سورة '+s);
  return `${n} · آية ${a}`;
 }
+
+let continuousPlayback=true;
+let playingVerseKey=null;
+
+function nextVerseKey(k){
+ if(!k)return null;
+ let [s,a]=k.split(':').map(Number);
+ if(s<1||s>114)return null;
+ if(a<AYAH_COUNTS[s-1])return s+':'+(a+1);
+ if(s<114)return (s+1)+':1';
+ return null;
+}
+function previousVerseKey(k){
+ if(!k)return null;
+ let [s,a]=k.split(':').map(Number);
+ if(a>1)return s+':'+(a-1);
+ if(s>1)return (s-1)+':'+AYAH_COUNTS[s-2];
+ return null;
+}
+function currentPageHasVerse(k){
+ return !!document.querySelector(`[data-verse="${k}"]`);
+}
+async function followVerse(k){
+ if(currentPageHasVerse(k)){
+   selectVerse(k);
+   document.querySelector(`[data-verse="${k}"]`)?.scrollIntoView({block:'center',behavior:'smooth'});
+   return;
+ }
+ // Determine page from lightweight Quran API only when the next ayah leaves the current page.
+ try{
+   const r=await fetch(`https://api.alquran.cloud/v1/ayah/${k}/quran-uthmani-quran-academy`);
+   const d=await r.json();
+   const pg=d?.data?.page;
+   if(pg&&pg!==currentPage){
+     await loadPage(pg);
+     setTimeout(()=>selectVerse(k),80);
+   }
+ }catch(e){}
+}
+function startContinuousVerse(k){
+ if(!k)return;
+ continuousPlayback=true;
+ playingVerseKey=k;
+ followVerse(k);
+ audioVerse(k,1);
+}
+
 let audioSources=[],audioSourceIndex=0;
 function playAudioSource(){
  const audio=$('audio');
@@ -429,6 +518,7 @@ function playAudioSource(){
 
 function audioVerse(k,repeats=1){
  if(!k)return;
+ playingVerseKey=k;
  repeatLeft=repeats;
  audioSources=audioCandidates(k);
  audioSourceIndex=0;
@@ -450,7 +540,7 @@ $('toolsBtn').onclick=()=>$('toolsSheet').classList.remove('hidden');document.qu
 $('settingsBtn').onclick=()=>$('settingsSheet').classList.remove('hidden');document.querySelector('.closeSettings').onclick=()=>$('settingsSheet').classList.add('hidden');
 document.querySelector('.closeTafsir').onclick=()=>$('tafsirSheet').classList.add('hidden');
 ['toolsSheet','settingsSheet','tafsirSheet'].forEach(id=>$(id).onclick=e=>{if(e.target===$(id))$(id).classList.add('hidden')});
-$('listenVerse').onclick=()=>audioVerse(selectedVerse,1);$('repeatVerse').onclick=()=>audioVerse(selectedVerse,3);$('hideVerse').onclick=()=>toggleVerseHidden(selectedVerse);
+$('listenVerse').onclick=()=>startContinuousVerse(selectedVerse);$('repeatVerse').onclick=()=>{continuousPlayback=false;audioVerse(selectedVerse,3)};$('hideVerse').onclick=()=>toggleVerseHidden(selectedVerse);
 $('difficultVerse').onclick=()=>{if(!selectedVerse)return;state.difficultAyahs[selectedVerse]=!state.difficultAyahs[selectedVerse];save();selectVerse(selectedVerse)};
 $('tafsirVerse').onclick=()=>loadTafsir(selectedVerse);
 $('hideWardBtn').onclick=()=>hideWard(true);$('showWardBtn').onclick=()=>hideWard(false);
@@ -460,11 +550,20 @@ $('audio').onended=()=>{
    $('audioStatus').textContent='متبقي '+repeatLeft+' مرة';
    $('audio').currentTime=0;
    $('audio').play().catch(()=>{});
- }else{
-   repeatLeft=0;
-   $('audioStatus').textContent='انتهت التلاوة';
-   $('audioPlayPause').textContent='▶';
+   return;
  }
+ repeatLeft=0;
+ if(continuousPlayback&&playingVerseKey){
+   const next=nextVerseKey(playingVerseKey);
+   if(next){
+     $('audioStatus').textContent='الآية التالية…';
+     playingVerseKey=next;
+     startContinuousVerse(next);
+     return;
+   }
+ }
+ $('audioStatus').textContent='انتهت التلاوة';
+ $('audioPlayPause').textContent='▶';
 };
 $('audio').onerror=()=>{
  if(audioSourceIndex+1<audioSources.length){
@@ -482,8 +581,8 @@ $('audioPlayPause').onclick=()=>{
  if($('audio').paused)$('audio').play().catch(()=>playAudioSource());
  else $('audio').pause();
 };
-$('audioDismiss').onclick=()=>{$('audio').pause();$('audioMini').classList.remove('show')};
-$('reciter').onchange=e=>{state.reciter=e.target.value;save()};
+$('audioDismiss').onclick=()=>{continuousPlayback=false;playingVerseKey=null;$('audio').pause();$('audioMini').classList.remove('show')};
+$('mushafReciter').onchange=e=>{state.reciter=e.target.value;localStorage.setItem(KEY,JSON.stringify(state))};
 $('mode').onchange=e=>{state.mode=e.target.value;save()};$('startDate').onchange=e=>{state.startDate=e.target.value||DEFAULT_START;save()};$('theme').onchange=e=>{state.theme=e.target.value;save()};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wirdi-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
 $('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=Object.assign({},BASE,JSON.parse(r.result));save();alert('تم استيراد النسخة الاحتياطية')}catch{alert('الملف غير صالح')}};r.readAsText(f)};
