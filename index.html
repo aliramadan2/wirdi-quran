@@ -75,6 +75,43 @@ label{display:block;font-weight:800;margin:11px 0 5px}
 .cue{display:inline-block;color:var(--green);background:var(--soft);padding:0 5px;border-radius:7px}
 @media(max-width:760px){.mushafToolbar{grid-template-columns:1fr 1fr}.mushafToolbar select:first-child{grid-column:1/-1}.ayahs{font-size:23px;line-height:2.05}}
 
+
+.smartSession{border:1px solid var(--line);border-radius:20px;padding:15px;background:var(--card)}
+.sessionHero{background:linear-gradient(135deg,color-mix(in srgb,var(--green) 92%,#000),var(--green2));color:#fff;border-radius:20px;padding:16px}
+.sessionHero small{color:#d9eee5}.sessionHero h3{font-size:24px;line-height:1.6;margin:8px 0}
+.sessionProgress{height:9px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden}.sessionProgress span{display:block;height:100%;background:var(--gold);width:0}
+.sessionStep{display:inline-flex;background:rgba(255,255,255,.16);padding:5px 9px;border-radius:99px;font-size:12px;font-weight:800}
+.word{display:inline;border-radius:6px;padding:0 1px}
+.word.wordError{background:var(--redSoft);color:var(--red);outline:1px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.wordMode .word{cursor:pointer}
+.wordMode .ayah{background:transparent!important}
+.ayahStrength{display:inline-flex;gap:3px;margin-inline-start:6px;vertical-align:middle}
+.strDot{width:6px;height:6px;border-radius:50%;background:var(--line)}.strDot.on{background:var(--green)}
+.rangeGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.quizCard{background:var(--soft);border-radius:17px;padding:14px;line-height:1.8}
+.quizPrompt{font-family:"Geeza Pro","Noto Naskh Arabic","Times New Roman",serif;font-size:24px;line-height:2;text-align:center}
+.sessionRate{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.sessionRate button{min-height:48px}
+.sessionHistory{display:grid;gap:7px}.historyRow{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;padding:9px;border-bottom:1px solid var(--line)}
+.sessionHistory .historyRow:last-child{border-bottom:0}
+.weakAyahList{display:grid;gap:8px}.weakAyah{padding:10px;border:1px solid var(--line);border-radius:14px}
+@media(max-width:650px){.rangeGrid{grid-template-columns:1fr 1fr}.rangeGrid>div:first-child{grid-column:1/-1}.historyRow{grid-template-columns:75px 1fr}.historyRow>span:last-child{grid-column:1/-1}}
+
+
+.studyTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.voiceBox{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card)}
+.voiceLive{font-size:20px;line-height:1.8;background:var(--soft);padding:12px;border-radius:14px;min-height:80px}
+.scoreRing{width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--score)*1%),var(--line) 0);position:relative}
+.scoreRing:after{content:"";position:absolute;inset:8px;background:var(--card);border-radius:50%}
+.scoreRing strong{position:relative;z-index:1;font-size:20px;color:var(--green)}
+.diffWords{line-height:2;font-size:18px}.diffWord{padding:2px 5px;border-radius:7px;margin:2px}.diffWord.ok{background:var(--soft);color:var(--green)}.diffWord.miss{background:var(--redSoft);color:var(--red)}.diffWord.extra{background:var(--goldSoft)}
+.searchResult{border:1px solid var(--line);border-radius:15px;padding:11px;background:var(--card);cursor:pointer}.searchResult b{display:block;margin-bottom:4px}.searchResult .qtext{font-family:"Geeza Pro","Noto Naskh Arabic","Times New Roman",serif;font-size:21px;line-height:1.8}
+.simScore{font-size:11px;color:var(--muted)}
+.tafsirText{font-size:18px;line-height:1.9}
+.studyTabs{display:flex;gap:6px;overflow:auto;padding-bottom:3px}.studyTabs button{white-space:nowrap}
+.studyPane{display:none}.studyPane.active{display:block}
+@media(max-width:700px){.studyTools{grid-template-columns:1fr}}
+
 @media print{.tabs,.top,.install,.btn,.filters{display:none!important}.view{display:block!important}.app{max-width:none;padding:0}.panel,.item{break-inside:avoid}}
 </style>
 </head>
@@ -211,6 +248,129 @@ label{display:block;font-weight:800;margin:11px 0 5px}
   <audio id="ayahAudio" controls preload="none"></audio>
  </div>
 
+
+ <div class="panel mt">
+  <div class="row"><div><h3 style="margin:0">جلسة الحفظ الذكية</h3><small>اقرأ ← كرر ← أخفِ ← سمّع ← قيّم ← اربط</small></div><span id="sessionBadge" class="pill">جاهزة</span></div>
+  <div class="actions">
+   <button id="startSmartSession" class="btn primary">ابدأ جلسة ورد اليوم</button>
+   <button id="resumeSmartSession" class="btn soft">استكمال</button>
+   <button id="endSmartSession" class="btn danger">إنهاء</button>
+  </div>
+  <div id="smartSessionBox" class="smartSession mt hidden">
+   <div class="sessionHero">
+    <div class="row"><span id="sessionStep" class="sessionStep">الخطوة 1</span><span id="sessionCounter"></span></div>
+    <h3 id="sessionAyahText"></h3>
+    <div class="sessionProgress"><span id="sessionProgressBar"></span></div>
+    <div id="sessionInstruction" class="muted" style="margin-top:9px"></div>
+   </div>
+   <div id="sessionControls" class="mt"></div>
+  </div>
+ </div>
+
+
+ <div class="panel mt">
+  <div class="row"><div><h3 style="margin:0">مساعد التسميع والدراسة</h3><small>صوت · بحث · متشابهات · تفسير</small></div><span class="pill">تجريبي</span></div>
+  <div class="studyTabs mt">
+   <button class="btn primary studyTabBtn" data-study="voicePane">التسميع الصوتي</button>
+   <button class="btn soft studyTabBtn" data-study="searchPane">البحث</button>
+   <button class="btn soft studyTabBtn" data-study="similarPane">المتشابهات</button>
+   <button class="btn soft studyTabBtn" data-study="tafsirPane">التفسير</button>
+  </div>
+
+  <div id="voicePane" class="studyPane active mt">
+   <div class="voiceBox">
+    <div class="row">
+     <div><b>تسميع الآية</b><div class="quranStatus">اختر آية من المصحف ثم اضغط «ابدأ التسميع».</div></div>
+     <select id="voiceAyahSelect" style="width:auto;min-width:130px"></select>
+    </div>
+    <div class="actions">
+     <button id="voiceStart" class="btn primary">🎙 ابدأ التسميع</button>
+     <button id="voiceStop" class="btn danger">إيقاف</button>
+     <button id="voiceClear" class="btn soft">مسح النتيجة</button>
+    </div>
+    <div id="voiceSupport" class="note info mt"></div>
+    <div id="voiceTranscript" class="voiceLive mt">سيظهر هنا ما التقطه الهاتف…</div>
+    <div id="voiceResult" class="hidden mt">
+     <div class="row"><div class="scoreRing" id="scoreRing" style="--score:0"><strong id="voiceScore">0%</strong></div><div style="flex:1"><b>مقارنة تقريبية</b><div id="voiceDiff" class="diffWords mt"></div></div></div>
+     <div class="note mt">هذه المقارنة تعتمد على تحويل الكلام إلى نص، ولا تقيّم التجويد أو مخارج الحروف، وقد يخطئ الهاتف في التعرف على الكلمات.</div>
+    </div>
+   </div>
+  </div>
+
+  <div id="searchPane" class="studyPane mt">
+   <div class="row"><input id="quranSearchInput" placeholder="اكتب كلمة أو جزءًا من آية…" style="flex:1"><button id="quranSearchBtn" class="btn primary">بحث</button></div>
+   <div id="quranSearchStatus" class="quranStatus mt"></div>
+   <div id="quranSearchResults" class="list mt"></div>
+  </div>
+
+  <div id="similarPane" class="studyPane mt">
+   <div class="row"><div><b>متشابهات الآية</b><div class="quranStatus">اختر الآية ثم ابحث عن أقرب النصوص لها.</div></div><select id="similarAyahSelect" style="width:auto;min-width:130px"></select></div>
+   <div class="actions"><button id="similarBtn" class="btn primary">ابحث عن المتشابهات</button><select id="similarCount" style="width:auto"><option value="5">5 نتائج</option><option value="10">10 نتائج</option></select></div>
+   <div id="similarStatus" class="quranStatus"></div>
+   <div id="similarResults" class="list mt"></div>
+  </div>
+
+  <div id="tafsirPane" class="studyPane mt">
+   <div class="row"><select id="tafsirAyahSelect" style="flex:1"></select><select id="tafsirEdition" style="flex:1"><option value="ar.muyassar">التفسير الميسر</option><option value="ar.jalalayn">تفسير الجلالين</option></select></div>
+   <div class="actions"><button id="tafsirBtn" class="btn primary">عرض التفسير</button></div>
+   <div id="tafsirStatus" class="quranStatus"></div>
+   <div id="tafsirText" class="tafsirText note info mt hidden"></div>
+  </div>
+ </div>
+
+ <div class="grid2 mt">
+  <div class="panel">
+   <h3 style="margin-top:0">اختبارات الحفظ</h3>
+   <div class="actions">
+    <button id="firstWordQuiz" class="btn soft">اختبار أول الكلمات</button>
+    <button id="nextAyahQuiz" class="btn soft">ما الآية التالية؟</button>
+   </div>
+   <div id="mushafQuiz" class="quizCard mt hidden">
+    <div id="mushafQuizPrompt" class="quizPrompt"></div>
+    <button id="mushafQuizReveal" class="btn gold full mt">إظهار الإجابة</button>
+    <div id="mushafQuizAnswer" class="answer hidden mt"></div>
+    <div id="mushafQuizRates" class="sessionRate hidden mt">
+      <button class="rate" data-mq-rate="weak">ضعيف</button>
+      <button class="rate" data-mq-rate="good">جيد</button>
+      <button class="rate" data-mq-rate="excellent">ممتاز</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3 style="margin-top:0">أخطاء الكلمات</h3>
+   <p>فعّل الوضع ثم اضغط على الكلمات التي تتكرر فيها أخطاؤك.</p>
+   <button id="wordErrorMode" class="btn gold full">تحديد أخطاء الكلمات</button>
+   <div id="wordErrorCount" class="quranStatus mt">0 كلمة معلّمة</div>
+  </div>
+ </div>
+
+ <div class="panel mt">
+  <h3 style="margin-top:0">تكرار وربط نطاق</h3>
+  <div class="rangeGrid">
+   <div><label>من الآية المعروضة رقم</label><input id="rangeFrom" type="number" min="1" value="1"></div>
+   <div><label>إلى</label><input id="rangeTo" type="number" min="1" value="2"></div>
+   <div><label>عدد مرات النطاق</label><select id="rangeRepeats"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></div>
+  </div>
+  <div class="actions">
+   <button id="playRange" class="btn primary">تشغيل النطاق</button>
+   <button id="linkMethod" class="btn soft">طريقة الربط التدريجي</button>
+   <button id="stopRange" class="btn danger">إيقاف</button>
+  </div>
+  <div id="rangeStatus" class="quranStatus"></div>
+ </div>
+
+ <div class="grid2 mt">
+  <div class="panel">
+   <h3 style="margin-top:0">أضعف الآيات</h3>
+   <div id="weakAyahs" class="weakAyahList"></div>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">آخر جلسات الحفظ</h3>
+   <div id="sessionHistory" class="sessionHistory"></div>
+  </div>
+ </div>
+
  <div class="panel mt">
   <h3 style="margin-top:0">تحميل المصحف للاستخدام بدون إنترنت</h3>
   <p>حمّل النص مرة واحدة أثناء اتصالك بالواي فاي. اترك التطبيق مفتوحًا حتى ينتهي التحميل.</p>
@@ -304,7 +464,7 @@ const SURAH_NUM={"الفاتحة": 1, "البقرة": 2, "آل عمران": 3, "
 const PLAN=[{"day": 1, "juz": 1, "quarter": "تمهيد", "new": "سورة الفاتحة كاملة (1–7)", "yesterday": "—", "week": "—", "month": "—"}, {"day": 2, "juz": 1, "quarter": 1, "new": "البقرة 1–25", "yesterday": "سورة الفاتحة كاملة (1–7)", "week": "—", "month": "—"}, {"day": 3, "juz": 1, "quarter": 2, "new": "البقرة 26–43", "yesterday": "البقرة 1–25", "week": "—", "month": "—"}, {"day": 4, "juz": 1, "quarter": 3, "new": "البقرة 44–59", "yesterday": "البقرة 26–43", "week": "—", "month": "—"}, {"day": 5, "juz": 1, "quarter": 4, "new": "البقرة 60–74", "yesterday": "البقرة 44–59", "week": "—", "month": "—"}, {"day": 6, "juz": 1, "quarter": 5, "new": "البقرة 75–91", "yesterday": "البقرة 60–74", "week": "—", "month": "—"}, {"day": 7, "juz": 1, "quarter": 6, "new": "البقرة 92–105", "yesterday": "البقرة 75–91", "week": "—", "month": "—"}, {"day": 8, "juz": 1, "quarter": 7, "new": "البقرة 106–123", "yesterday": "البقرة 92–105", "week": "سورة الفاتحة كاملة (1–7)", "month": "—"}, {"day": 9, "juz": 1, "quarter": 8, "new": "البقرة 124–141", "yesterday": "البقرة 106–123", "week": "البقرة 1–25", "month": "—"}, {"day": 10, "juz": 2, "quarter": 9, "new": "البقرة 142–157", "yesterday": "البقرة 124–141", "week": "البقرة 26–43", "month": "—"}, {"day": 11, "juz": 2, "quarter": 10, "new": "البقرة 158–176", "yesterday": "البقرة 142–157", "week": "البقرة 44–59", "month": "—"}, {"day": 12, "juz": 2, "quarter": 11, "new": "البقرة 177–188", "yesterday": "البقرة 158–176", "week": "البقرة 60–74", "month": "—"}, {"day": 13, "juz": 2, "quarter": 12, "new": "البقرة 189–202", "yesterday": "البقرة 177–188", "week": "البقرة 75–91", "month": "—"}, {"day": 14, "juz": 2, "quarter": 13, "new": "البقرة 203–218", "yesterday": "البقرة 189–202", "week": "البقرة 92–105", "month": "—"}, {"day": 15, "juz": 2, "quarter": 14, "new": "البقرة 219–232", "yesterday": "البقرة 203–218", "week": "البقرة 106–123", "month": "—"}, {"day": 16, "juz": 2, "quarter": 15, "new": "البقرة 233–242", "yesterday": "البقرة 219–232", "week": "البقرة 124–141", "month": "—"}, {"day": 17, "juz": 2, "quarter": 16, "new": "البقرة 243–252", "yesterday": "البقرة 233–242", "week": "البقرة 142–157", "month": "—"}, {"day": 18, "juz": 3, "quarter": 17, "new": "البقرة 253–262", "yesterday": "البقرة 243–252", "week": "البقرة 158–176", "month": "—"}, {"day": 19, "juz": 3, "quarter": 18, "new": "البقرة 263–271", "yesterday": "البقرة 253–262", "week": "البقرة 177–188", "month": "—"}, {"day": 20, "juz": 3, "quarter": 19, "new": "البقرة 272–282", "yesterday": "البقرة 263–271", "week": "البقرة 189–202", "month": "—"}, {"day": 21, "juz": 3, "quarter": 20, "new": "البقرة 283–286 + آل عمران 1–14", "yesterday": "البقرة 272–282", "week": "البقرة 203–218", "month": "—"}, {"day": 22, "juz": 3, "quarter": 21, "new": "آل عمران 15–32", "yesterday": "البقرة 283–286 + آل عمران 1–14", "week": "البقرة 219–232", "month": "—"}, {"day": 23, "juz": 3, "quarter": 22, "new": "آل عمران 33–51", "yesterday": "آل عمران 15–32", "week": "البقرة 233–242", "month": "—"}, {"day": 24, "juz": 3, "quarter": 23, "new": "آل عمران 52–74", "yesterday": "آل عمران 33–51", "week": "البقرة 243–252", "month": "—"}, {"day": 25, "juz": 3, "quarter": 24, "new": "آل عمران 75–92", "yesterday": "آل عمران 52–74", "week": "البقرة 253–262", "month": "—"}, {"day": 26, "juz": 4, "quarter": 25, "new": "آل عمران 93–112", "yesterday": "آل عمران 75–92", "week": "البقرة 263–271", "month": "—"}, {"day": 27, "juz": 4, "quarter": 26, "new": "آل عمران 113–132", "yesterday": "آل عمران 93–112", "week": "البقرة 272–282", "month": "—"}, {"day": 28, "juz": 4, "quarter": 27, "new": "آل عمران 133–152", "yesterday": "آل عمران 113–132", "week": "البقرة 283–286 + آل عمران 1–14", "month": "—"}, {"day": 29, "juz": 4, "quarter": 28, "new": "آل عمران 153–170", "yesterday": "آل عمران 133–152", "week": "آل عمران 15–32", "month": "—"}, {"day": 30, "juz": 4, "quarter": 29, "new": "آل عمران 171–185", "yesterday": "آل عمران 153–170", "week": "آل عمران 33–51", "month": "—"}, {"day": 31, "juz": 4, "quarter": 30, "new": "آل عمران 186–200", "yesterday": "آل عمران 171–185", "week": "آل عمران 52–74", "month": "سورة الفاتحة كاملة (1–7)"}, {"day": 32, "juz": 4, "quarter": 31, "new": "النساء 1–11", "yesterday": "آل عمران 186–200", "week": "آل عمران 75–92", "month": "البقرة 1–25"}, {"day": 33, "juz": 4, "quarter": 32, "new": "النساء 12–23", "yesterday": "النساء 1–11", "week": "آل عمران 93–112", "month": "البقرة 26–43"}, {"day": 34, "juz": 5, "quarter": 33, "new": "النساء 24–35", "yesterday": "النساء 12–23", "week": "آل عمران 113–132", "month": "البقرة 44–59"}, {"day": 35, "juz": 5, "quarter": 34, "new": "النساء 36–57", "yesterday": "النساء 24–35", "week": "آل عمران 133–152", "month": "البقرة 60–74"}, {"day": 36, "juz": 5, "quarter": 35, "new": "النساء 58–73", "yesterday": "النساء 36–57", "week": "آل عمران 153–170", "month": "البقرة 75–91"}, {"day": 37, "juz": 5, "quarter": 36, "new": "النساء 74–87", "yesterday": "النساء 58–73", "week": "آل عمران 171–185", "month": "البقرة 92–105"}, {"day": 38, "juz": 5, "quarter": 37, "new": "النساء 88–99", "yesterday": "النساء 74–87", "week": "آل عمران 186–200", "month": "البقرة 106–123"}, {"day": 39, "juz": 5, "quarter": 38, "new": "النساء 100–113", "yesterday": "النساء 88–99", "week": "النساء 1–11", "month": "البقرة 124–141"}, {"day": 40, "juz": 5, "quarter": 39, "new": "النساء 114–134", "yesterday": "النساء 100–113", "week": "النساء 12–23", "month": "البقرة 142–157"}, {"day": 41, "juz": 5, "quarter": 40, "new": "النساء 135–147", "yesterday": "النساء 114–134", "week": "النساء 24–35", "month": "البقرة 158–176"}, {"day": 42, "juz": 6, "quarter": 41, "new": "النساء 148–162", "yesterday": "النساء 135–147", "week": "النساء 36–57", "month": "البقرة 177–188"}, {"day": 43, "juz": 6, "quarter": 42, "new": "النساء 163–176", "yesterday": "النساء 148–162", "week": "النساء 58–73", "month": "البقرة 189–202"}, {"day": 44, "juz": 6, "quarter": 43, "new": "المائدة 1–11", "yesterday": "النساء 163–176", "week": "النساء 74–87", "month": "البقرة 203–218"}, {"day": 45, "juz": 6, "quarter": 44, "new": "المائدة 12–26", "yesterday": "المائدة 1–11", "week": "النساء 88–99", "month": "البقرة 219–232"}, {"day": 46, "juz": 6, "quarter": 45, "new": "المائدة 27–40", "yesterday": "المائدة 12–26", "week": "النساء 100–113", "month": "البقرة 233–242"}, {"day": 47, "juz": 6, "quarter": 46, "new": "المائدة 41–50", "yesterday": "المائدة 27–40", "week": "النساء 114–134", "month": "البقرة 243–252"}, {"day": 48, "juz": 6, "quarter": 47, "new": "المائدة 51–66", "yesterday": "المائدة 41–50", "week": "النساء 135–147", "month": "البقرة 253–262"}, {"day": 49, "juz": 6, "quarter": 48, "new": "المائدة 67–81", "yesterday": "المائدة 51–66", "week": "النساء 148–162", "month": "البقرة 263–271"}, {"day": 50, "juz": 7, "quarter": 49, "new": "المائدة 82–96", "yesterday": "المائدة 67–81", "week": "النساء 163–176", "month": "البقرة 272–282"}, {"day": 51, "juz": 7, "quarter": 50, "new": "المائدة 97–108", "yesterday": "المائدة 82–96", "week": "المائدة 1–11", "month": "البقرة 283–286 + آل عمران 1–14"}, {"day": 52, "juz": 7, "quarter": 51, "new": "المائدة 109–120 + الأنعام 1–12", "yesterday": "المائدة 97–108", "week": "المائدة 12–26", "month": "آل عمران 15–32"}, {"day": 53, "juz": 7, "quarter": 52, "new": "الأنعام 13–35", "yesterday": "المائدة 109–120 + الأنعام 1–12", "week": "المائدة 27–40", "month": "آل عمران 33–51"}, {"day": 54, "juz": 7, "quarter": 53, "new": "الأنعام 36–58", "yesterday": "الأنعام 13–35", "week": "المائدة 41–50", "month": "آل عمران 52–74"}, {"day": 55, "juz": 7, "quarter": 54, "new": "الأنعام 59–73", "yesterday": "الأنعام 36–58", "week": "المائدة 51–66", "month": "آل عمران 75–92"}, {"day": 56, "juz": 7, "quarter": 55, "new": "الأنعام 74–94", "yesterday": "الأنعام 59–73", "week": "المائدة 67–81", "month": "آل عمران 93–112"}, {"day": 57, "juz": 7, "quarter": 56, "new": "الأنعام 95–110", "yesterday": "الأنعام 74–94", "week": "المائدة 82–96", "month": "آل عمران 113–132"}, {"day": 58, "juz": 8, "quarter": 57, "new": "الأنعام 111–126", "yesterday": "الأنعام 95–110", "week": "المائدة 97–108", "month": "آل عمران 133–152"}, {"day": 59, "juz": 8, "quarter": 58, "new": "الأنعام 127–140", "yesterday": "الأنعام 111–126", "week": "المائدة 109–120 + الأنعام 1–12", "month": "آل عمران 153–170"}, {"day": 60, "juz": 8, "quarter": 59, "new": "الأنعام 141–150", "yesterday": "الأنعام 127–140", "week": "الأنعام 13–35", "month": "آل عمران 171–185"}, {"day": 61, "juz": 8, "quarter": 60, "new": "الأنعام 151–165", "yesterday": "الأنعام 141–150", "week": "الأنعام 36–58", "month": "آل عمران 186–200"}, {"day": 62, "juz": 8, "quarter": 61, "new": "الأعراف 1–30", "yesterday": "الأنعام 151–165", "week": "الأنعام 59–73", "month": "النساء 1–11"}, {"day": 63, "juz": 8, "quarter": 62, "new": "الأعراف 31–46", "yesterday": "الأعراف 1–30", "week": "الأنعام 74–94", "month": "النساء 12–23"}, {"day": 64, "juz": 8, "quarter": 63, "new": "الأعراف 47–64", "yesterday": "الأعراف 31–46", "week": "الأنعام 95–110", "month": "النساء 24–35"}, {"day": 65, "juz": 8, "quarter": 64, "new": "الأعراف 65–87", "yesterday": "الأعراف 47–64", "week": "الأنعام 111–126", "month": "النساء 36–57"}, {"day": 66, "juz": 9, "quarter": 65, "new": "الأعراف 88–116", "yesterday": "الأعراف 65–87", "week": "الأنعام 127–140", "month": "النساء 58–73"}, {"day": 67, "juz": 9, "quarter": 66, "new": "الأعراف 117–141", "yesterday": "الأعراف 88–116", "week": "الأنعام 141–150", "month": "النساء 74–87"}, {"day": 68, "juz": 9, "quarter": 67, "new": "الأعراف 142–155", "yesterday": "الأعراف 117–141", "week": "الأنعام 151–165", "month": "النساء 88–99"}, {"day": 69, "juz": 9, "quarter": 68, "new": "الأعراف 156–170", "yesterday": "الأعراف 142–155", "week": "الأعراف 1–30", "month": "النساء 100–113"}, {"day": 70, "juz": 9, "quarter": 69, "new": "الأعراف 171–188", "yesterday": "الأعراف 156–170", "week": "الأعراف 31–46", "month": "النساء 114–134"}, {"day": 71, "juz": 9, "quarter": 70, "new": "الأعراف 189–206", "yesterday": "الأعراف 171–188", "week": "الأعراف 47–64", "month": "النساء 135–147"}, {"day": 72, "juz": 9, "quarter": 71, "new": "الأنفال 1–21", "yesterday": "الأعراف 189–206", "week": "الأعراف 65–87", "month": "النساء 148–162"}, {"day": 73, "juz": 9, "quarter": 72, "new": "الأنفال 22–40", "yesterday": "الأنفال 1–21", "week": "الأعراف 88–116", "month": "النساء 163–176"}, {"day": 74, "juz": 10, "quarter": 73, "new": "الأنفال 41–60", "yesterday": "الأنفال 22–40", "week": "الأعراف 117–141", "month": "المائدة 1–11"}, {"day": 75, "juz": 10, "quarter": 74, "new": "الأنفال 61–75", "yesterday": "الأنفال 41–60", "week": "الأعراف 142–155", "month": "المائدة 12–26"}, {"day": 76, "juz": 10, "quarter": 75, "new": "التوبة 1–18", "yesterday": "الأنفال 61–75", "week": "الأعراف 156–170", "month": "المائدة 27–40"}, {"day": 77, "juz": 10, "quarter": 76, "new": "التوبة 19–33", "yesterday": "التوبة 1–18", "week": "الأعراف 171–188", "month": "المائدة 41–50"}, {"day": 78, "juz": 10, "quarter": 77, "new": "التوبة 34–45", "yesterday": "التوبة 19–33", "week": "الأعراف 189–206", "month": "المائدة 51–66"}, {"day": 79, "juz": 10, "quarter": 78, "new": "التوبة 46–59", "yesterday": "التوبة 34–45", "week": "الأنفال 1–21", "month": "المائدة 67–81"}, {"day": 80, "juz": 10, "quarter": 79, "new": "التوبة 60–74", "yesterday": "التوبة 46–59", "week": "الأنفال 22–40", "month": "المائدة 82–96"}, {"day": 81, "juz": 10, "quarter": 80, "new": "التوبة 75–92", "yesterday": "التوبة 60–74", "week": "الأنفال 41–60", "month": "المائدة 97–108"}, {"day": 82, "juz": 11, "quarter": 81, "new": "التوبة 93–110", "yesterday": "التوبة 75–92", "week": "الأنفال 61–75", "month": "المائدة 109–120 + الأنعام 1–12"}, {"day": 83, "juz": 11, "quarter": 82, "new": "التوبة 111–121", "yesterday": "التوبة 93–110", "week": "التوبة 1–18", "month": "الأنعام 13–35"}, {"day": 84, "juz": 11, "quarter": 83, "new": "التوبة 122–129 + يونس 1–10", "yesterday": "التوبة 111–121", "week": "التوبة 19–33", "month": "الأنعام 36–58"}, {"day": 85, "juz": 11, "quarter": 84, "new": "يونس 11–25", "yesterday": "التوبة 122–129 + يونس 1–10", "week": "التوبة 34–45", "month": "الأنعام 59–73"}, {"day": 86, "juz": 11, "quarter": 85, "new": "يونس 26–52", "yesterday": "يونس 11–25", "week": "التوبة 46–59", "month": "الأنعام 74–94"}, {"day": 87, "juz": 11, "quarter": 86, "new": "يونس 53–70", "yesterday": "يونس 26–52", "week": "التوبة 60–74", "month": "الأنعام 95–110"}, {"day": 88, "juz": 11, "quarter": 87, "new": "يونس 71–89", "yesterday": "يونس 53–70", "week": "التوبة 75–92", "month": "الأنعام 111–126"}, {"day": 89, "juz": 11, "quarter": 88, "new": "يونس 90–109 + هود 1–5", "yesterday": "يونس 71–89", "week": "التوبة 93–110", "month": "الأنعام 127–140"}, {"day": 90, "juz": 12, "quarter": 89, "new": "هود 6–23", "yesterday": "يونس 90–109 + هود 1–5", "week": "التوبة 111–121", "month": "الأنعام 141–150"}, {"day": 91, "juz": 12, "quarter": 90, "new": "هود 24–40", "yesterday": "هود 6–23", "week": "التوبة 122–129 + يونس 1–10", "month": "الأنعام 151–165"}, {"day": 92, "juz": 12, "quarter": 91, "new": "هود 41–60", "yesterday": "هود 24–40", "week": "يونس 11–25", "month": "الأعراف 1–30"}, {"day": 93, "juz": 12, "quarter": 92, "new": "هود 61–83", "yesterday": "هود 41–60", "week": "يونس 26–52", "month": "الأعراف 31–46"}, {"day": 94, "juz": 12, "quarter": 93, "new": "هود 84–107", "yesterday": "هود 61–83", "week": "يونس 53–70", "month": "الأعراف 47–64"}, {"day": 95, "juz": 12, "quarter": 94, "new": "هود 108–123 + يوسف 1–6", "yesterday": "هود 84–107", "week": "يونس 71–89", "month": "الأعراف 65–87"}, {"day": 96, "juz": 12, "quarter": 95, "new": "يوسف 7–29", "yesterday": "هود 108–123 + يوسف 1–6", "week": "يونس 90–109 + هود 1–5", "month": "الأعراف 88–116"}, {"day": 97, "juz": 12, "quarter": 96, "new": "يوسف 30–52", "yesterday": "يوسف 7–29", "week": "هود 6–23", "month": "الأعراف 117–141"}, {"day": 98, "juz": 13, "quarter": 97, "new": "يوسف 53–76", "yesterday": "يوسف 30–52", "week": "هود 24–40", "month": "الأعراف 142–155"}, {"day": 99, "juz": 13, "quarter": 98, "new": "يوسف 77–100", "yesterday": "يوسف 53–76", "week": "هود 41–60", "month": "الأعراف 156–170"}, {"day": 100, "juz": 13, "quarter": 99, "new": "يوسف 101–111 + الرعد 1–4", "yesterday": "يوسف 77–100", "week": "هود 61–83", "month": "الأعراف 171–188"}, {"day": 101, "juz": 13, "quarter": 100, "new": "الرعد 5–18", "yesterday": "يوسف 101–111 + الرعد 1–4", "week": "هود 84–107", "month": "الأعراف 189–206"}, {"day": 102, "juz": 13, "quarter": 101, "new": "الرعد 19–34", "yesterday": "الرعد 5–18", "week": "هود 108–123 + يوسف 1–6", "month": "الأنفال 1–21"}, {"day": 103, "juz": 13, "quarter": 102, "new": "الرعد 35–43 + إبراهيم 1–9", "yesterday": "الرعد 19–34", "week": "يوسف 7–29", "month": "الأنفال 22–40"}, {"day": 104, "juz": 13, "quarter": 103, "new": "إبراهيم 10–27", "yesterday": "الرعد 35–43 + إبراهيم 1–9", "week": "يوسف 30–52", "month": "الأنفال 41–60"}, {"day": 105, "juz": 13, "quarter": 104, "new": "إبراهيم 28–52", "yesterday": "إبراهيم 10–27", "week": "يوسف 53–76", "month": "الأنفال 61–75"}, {"day": 106, "juz": 14, "quarter": 105, "new": "الحجر 1–49", "yesterday": "إبراهيم 28–52", "week": "يوسف 77–100", "month": "التوبة 1–18"}, {"day": 107, "juz": 14, "quarter": 106, "new": "الحجر 50–99", "yesterday": "الحجر 1–49", "week": "يوسف 101–111 + الرعد 1–4", "month": "التوبة 19–33"}, {"day": 108, "juz": 14, "quarter": 107, "new": "النحل 1–29", "yesterday": "الحجر 50–99", "week": "الرعد 5–18", "month": "التوبة 34–45"}, {"day": 109, "juz": 14, "quarter": 108, "new": "النحل 30–50", "yesterday": "النحل 1–29", "week": "الرعد 19–34", "month": "التوبة 46–59"}, {"day": 110, "juz": 14, "quarter": 109, "new": "النحل 51–74", "yesterday": "النحل 30–50", "week": "الرعد 35–43 + إبراهيم 1–9", "month": "التوبة 60–74"}, {"day": 111, "juz": 14, "quarter": 110, "new": "النحل 75–89", "yesterday": "النحل 51–74", "week": "إبراهيم 10–27", "month": "التوبة 75–92"}, {"day": 112, "juz": 14, "quarter": 111, "new": "النحل 90–110", "yesterday": "النحل 75–89", "week": "إبراهيم 28–52", "month": "التوبة 93–110"}, {"day": 113, "juz": 14, "quarter": 112, "new": "النحل 111–128", "yesterday": "النحل 90–110", "week": "الحجر 1–49", "month": "التوبة 111–121"}, {"day": 114, "juz": 15, "quarter": 113, "new": "الإسراء 1–22", "yesterday": "النحل 111–128", "week": "الحجر 50–99", "month": "التوبة 122–129 + يونس 1–10"}, {"day": 115, "juz": 15, "quarter": 114, "new": "الإسراء 23–49", "yesterday": "الإسراء 1–22", "week": "النحل 1–29", "month": "يونس 11–25"}, {"day": 116, "juz": 15, "quarter": 115, "new": "الإسراء 50–69", "yesterday": "الإسراء 23–49", "week": "النحل 30–50", "month": "يونس 26–52"}, {"day": 117, "juz": 15, "quarter": 116, "new": "الإسراء 70–98", "yesterday": "الإسراء 50–69", "week": "النحل 51–74", "month": "يونس 53–70"}, {"day": 118, "juz": 15, "quarter": 117, "new": "الإسراء 99–111 + الكهف 1–16", "yesterday": "الإسراء 70–98", "week": "النحل 75–89", "month": "يونس 71–89"}, {"day": 119, "juz": 15, "quarter": 118, "new": "الكهف 17–31", "yesterday": "الإسراء 99–111 + الكهف 1–16", "week": "النحل 90–110", "month": "يونس 90–109 + هود 1–5"}, {"day": 120, "juz": 15, "quarter": 119, "new": "الكهف 32–50", "yesterday": "الكهف 17–31", "week": "النحل 111–128", "month": "هود 6–23"}, {"day": 121, "juz": 15, "quarter": 120, "new": "الكهف 51–74", "yesterday": "الكهف 32–50", "week": "الإسراء 1–22", "month": "هود 24–40"}, {"day": 122, "juz": 16, "quarter": 121, "new": "الكهف 75–98", "yesterday": "الكهف 51–74", "week": "الإسراء 23–49", "month": "هود 41–60"}, {"day": 123, "juz": 16, "quarter": 122, "new": "الكهف 99–110 + مريم 1–21", "yesterday": "الكهف 75–98", "week": "الإسراء 50–69", "month": "هود 61–83"}, {"day": 124, "juz": 16, "quarter": 123, "new": "مريم 22–58", "yesterday": "الكهف 99–110 + مريم 1–21", "week": "الإسراء 70–98", "month": "هود 84–107"}, {"day": 125, "juz": 16, "quarter": 124, "new": "مريم 59–98", "yesterday": "مريم 22–58", "week": "الإسراء 99–111 + الكهف 1–16", "month": "هود 108–123 + يوسف 1–6"}, {"day": 126, "juz": 16, "quarter": 125, "new": "طه 1–54", "yesterday": "مريم 59–98", "week": "الكهف 17–31", "month": "يوسف 7–29"}, {"day": 127, "juz": 16, "quarter": 126, "new": "طه 55–82", "yesterday": "طه 1–54", "week": "الكهف 32–50", "month": "يوسف 30–52"}, {"day": 128, "juz": 16, "quarter": 127, "new": "طه 83–110", "yesterday": "طه 55–82", "week": "الكهف 51–74", "month": "يوسف 53–76"}, {"day": 129, "juz": 16, "quarter": 128, "new": "طه 111–135", "yesterday": "طه 83–110", "week": "الكهف 75–98", "month": "يوسف 77–100"}, {"day": 130, "juz": 17, "quarter": 129, "new": "الأنبياء 1–28", "yesterday": "طه 111–135", "week": "الكهف 99–110 + مريم 1–21", "month": "يوسف 101–111 + الرعد 1–4"}, {"day": 131, "juz": 17, "quarter": 130, "new": "الأنبياء 29–50", "yesterday": "الأنبياء 1–28", "week": "مريم 22–58", "month": "الرعد 5–18"}, {"day": 132, "juz": 17, "quarter": 131, "new": "الأنبياء 51–82", "yesterday": "الأنبياء 29–50", "week": "مريم 59–98", "month": "الرعد 19–34"}, {"day": 133, "juz": 17, "quarter": 132, "new": "الأنبياء 83–112", "yesterday": "الأنبياء 51–82", "week": "طه 1–54", "month": "الرعد 35–43 + إبراهيم 1–9"}, {"day": 134, "juz": 17, "quarter": 133, "new": "الحج 1–18", "yesterday": "الأنبياء 83–112", "week": "طه 55–82", "month": "إبراهيم 10–27"}, {"day": 135, "juz": 17, "quarter": 134, "new": "الحج 19–37", "yesterday": "الحج 1–18", "week": "طه 83–110", "month": "إبراهيم 28–52"}, {"day": 136, "juz": 17, "quarter": 135, "new": "الحج 38–59", "yesterday": "الحج 19–37", "week": "طه 111–135", "month": "الحجر 1–49"}, {"day": 137, "juz": 17, "quarter": 136, "new": "الحج 60–78", "yesterday": "الحج 38–59", "week": "الأنبياء 1–28", "month": "الحجر 50–99"}, {"day": 138, "juz": 18, "quarter": 137, "new": "المؤمنون 1–35", "yesterday": "الحج 60–78", "week": "الأنبياء 29–50", "month": "النحل 1–29"}, {"day": 139, "juz": 18, "quarter": 138, "new": "المؤمنون 36–74", "yesterday": "المؤمنون 1–35", "week": "الأنبياء 51–82", "month": "النحل 30–50"}, {"day": 140, "juz": 18, "quarter": 139, "new": "المؤمنون 75–118", "yesterday": "المؤمنون 36–74", "week": "الأنبياء 83–112", "month": "النحل 51–74"}, {"day": 141, "juz": 18, "quarter": 140, "new": "النور 1–20", "yesterday": "المؤمنون 75–118", "week": "الحج 1–18", "month": "النحل 75–89"}, {"day": 142, "juz": 18, "quarter": 141, "new": "النور 21–34", "yesterday": "النور 1–20", "week": "الحج 19–37", "month": "النحل 90–110"}, {"day": 143, "juz": 18, "quarter": 142, "new": "النور 35–52", "yesterday": "النور 21–34", "week": "الحج 38–59", "month": "النحل 111–128"}, {"day": 144, "juz": 18, "quarter": 143, "new": "النور 53–64", "yesterday": "النور 35–52", "week": "الحج 60–78", "month": "الإسراء 1–22"}, {"day": 145, "juz": 18, "quarter": 144, "new": "الفرقان 1–20", "yesterday": "النور 53–64", "week": "المؤمنون 1–35", "month": "الإسراء 23–49"}, {"day": 146, "juz": 19, "quarter": 145, "new": "الفرقان 21–52", "yesterday": "الفرقان 1–20", "week": "المؤمنون 36–74", "month": "الإسراء 50–69"}, {"day": 147, "juz": 19, "quarter": 146, "new": "الفرقان 53–77", "yesterday": "الفرقان 21–52", "week": "المؤمنون 75–118", "month": "الإسراء 70–98"}, {"day": 148, "juz": 19, "quarter": 147, "new": "الشعراء 1–51", "yesterday": "الفرقان 53–77", "week": "النور 1–20", "month": "الإسراء 99–111 + الكهف 1–16"}, {"day": 149, "juz": 19, "quarter": 148, "new": "الشعراء 52–110", "yesterday": "الشعراء 1–51", "week": "النور 21–34", "month": "الكهف 17–31"}, {"day": 150, "juz": 19, "quarter": 149, "new": "الشعراء 111–180", "yesterday": "الشعراء 52–110", "week": "النور 35–52", "month": "الكهف 32–50"}, {"day": 151, "juz": 19, "quarter": 150, "new": "الشعراء 181–227", "yesterday": "الشعراء 111–180", "week": "النور 53–64", "month": "الكهف 51–74"}, {"day": 152, "juz": 19, "quarter": 151, "new": "النمل 1–26", "yesterday": "الشعراء 181–227", "week": "الفرقان 1–20", "month": "الكهف 75–98"}, {"day": 153, "juz": 19, "quarter": 152, "new": "النمل 27–55", "yesterday": "النمل 1–26", "week": "الفرقان 21–52", "month": "الكهف 99–110 + مريم 1–21"}, {"day": 154, "juz": 20, "quarter": 153, "new": "النمل 56–81", "yesterday": "النمل 27–55", "week": "الفرقان 53–77", "month": "مريم 22–58"}, {"day": 155, "juz": 20, "quarter": 154, "new": "النمل 82–93 + القصص 1–11", "yesterday": "النمل 56–81", "week": "الشعراء 1–51", "month": "مريم 59–98"}, {"day": 156, "juz": 20, "quarter": 155, "new": "القصص 12–28", "yesterday": "النمل 82–93 + القصص 1–11", "week": "الشعراء 52–110", "month": "طه 1–54"}, {"day": 157, "juz": 20, "quarter": 156, "new": "القصص 29–50", "yesterday": "القصص 12–28", "week": "الشعراء 111–180", "month": "طه 55–82"}, {"day": 158, "juz": 20, "quarter": 157, "new": "القصص 51–75", "yesterday": "القصص 29–50", "week": "الشعراء 181–227", "month": "طه 83–110"}, {"day": 159, "juz": 20, "quarter": 158, "new": "القصص 76–88", "yesterday": "القصص 51–75", "week": "النمل 1–26", "month": "طه 111–135"}, {"day": 160, "juz": 20, "quarter": 159, "new": "العنكبوت 1–25", "yesterday": "القصص 76–88", "week": "النمل 27–55", "month": "الأنبياء 1–28"}, {"day": 161, "juz": 20, "quarter": 160, "new": "العنكبوت 26–45", "yesterday": "العنكبوت 1–25", "week": "النمل 56–81", "month": "الأنبياء 29–50"}, {"day": 162, "juz": 21, "quarter": 161, "new": "العنكبوت 46–69", "yesterday": "العنكبوت 26–45", "week": "النمل 82–93 + القصص 1–11", "month": "الأنبياء 51–82"}, {"day": 163, "juz": 21, "quarter": 162, "new": "الروم 1–30", "yesterday": "العنكبوت 46–69", "week": "القصص 12–28", "month": "الأنبياء 83–112"}, {"day": 164, "juz": 21, "quarter": 163, "new": "الروم 31–53", "yesterday": "الروم 1–30", "week": "القصص 29–50", "month": "الحج 1–18"}, {"day": 165, "juz": 21, "quarter": 164, "new": "الروم 54–60 + لقمان 1–21", "yesterday": "الروم 31–53", "week": "القصص 51–75", "month": "الحج 19–37"}, {"day": 166, "juz": 21, "quarter": 165, "new": "لقمان 22–34 + السجدة 1–10", "yesterday": "الروم 54–60 + لقمان 1–21", "week": "القصص 76–88", "month": "الحج 38–59"}, {"day": 167, "juz": 21, "quarter": 166, "new": "السجدة 11–30", "yesterday": "لقمان 22–34 + السجدة 1–10", "week": "العنكبوت 1–25", "month": "الحج 60–78"}, {"day": 168, "juz": 21, "quarter": 167, "new": "الأحزاب 1–17", "yesterday": "السجدة 11–30", "week": "العنكبوت 26–45", "month": "المؤمنون 1–35"}, {"day": 169, "juz": 21, "quarter": 168, "new": "الأحزاب 18–30", "yesterday": "الأحزاب 1–17", "week": "العنكبوت 46–69", "month": "المؤمنون 36–74"}, {"day": 170, "juz": 22, "quarter": 169, "new": "الأحزاب 31–50", "yesterday": "الأحزاب 18–30", "week": "الروم 1–30", "month": "المؤمنون 75–118"}, {"day": 171, "juz": 22, "quarter": 170, "new": "الأحزاب 51–59", "yesterday": "الأحزاب 31–50", "week": "الروم 31–53", "month": "النور 1–20"}, {"day": 172, "juz": 22, "quarter": 171, "new": "الأحزاب 60–73 + سبأ 1–9", "yesterday": "الأحزاب 51–59", "week": "الروم 54–60 + لقمان 1–21", "month": "النور 21–34"}, {"day": 173, "juz": 22, "quarter": 172, "new": "سبأ 10–23", "yesterday": "الأحزاب 60–73 + سبأ 1–9", "week": "لقمان 22–34 + السجدة 1–10", "month": "النور 35–52"}, {"day": 174, "juz": 22, "quarter": 173, "new": "سبأ 24–45", "yesterday": "سبأ 10–23", "week": "السجدة 11–30", "month": "النور 53–64"}, {"day": 175, "juz": 22, "quarter": 174, "new": "سبأ 46–54 + فاطر 1–14", "yesterday": "سبأ 24–45", "week": "الأحزاب 1–17", "month": "الفرقان 1–20"}, {"day": 176, "juz": 22, "quarter": 175, "new": "فاطر 15–40", "yesterday": "سبأ 46–54 + فاطر 1–14", "week": "الأحزاب 18–30", "month": "الفرقان 21–52"}, {"day": 177, "juz": 22, "quarter": 176, "new": "فاطر 41–45 + يس 1–27", "yesterday": "فاطر 15–40", "week": "الأحزاب 31–50", "month": "الفرقان 53–77"}, {"day": 178, "juz": 23, "quarter": 177, "new": "يس 28–59", "yesterday": "فاطر 41–45 + يس 1–27", "week": "الأحزاب 51–59", "month": "الشعراء 1–51"}, {"day": 179, "juz": 23, "quarter": 178, "new": "يس 60–83 + الصافات 1–21", "yesterday": "يس 28–59", "week": "الأحزاب 60–73 + سبأ 1–9", "month": "الشعراء 52–110"}, {"day": 180, "juz": 23, "quarter": 179, "new": "الصافات 22–82", "yesterday": "يس 60–83 + الصافات 1–21", "week": "سبأ 10–23", "month": "الشعراء 111–180"}, {"day": 181, "juz": 23, "quarter": 180, "new": "الصافات 83–144", "yesterday": "الصافات 22–82", "week": "سبأ 24–45", "month": "الشعراء 181–227"}, {"day": 182, "juz": 23, "quarter": 181, "new": "الصافات 145–182 + ص 1–20", "yesterday": "الصافات 83–144", "week": "سبأ 46–54 + فاطر 1–14", "month": "النمل 1–26"}, {"day": 183, "juz": 23, "quarter": 182, "new": "ص 21–51", "yesterday": "الصافات 145–182 + ص 1–20", "week": "فاطر 15–40", "month": "النمل 27–55"}, {"day": 184, "juz": 23, "quarter": 183, "new": "ص 52–88 + الزمر 1–7", "yesterday": "ص 21–51", "week": "فاطر 41–45 + يس 1–27", "month": "النمل 56–81"}, {"day": 185, "juz": 23, "quarter": 184, "new": "الزمر 8–31", "yesterday": "ص 52–88 + الزمر 1–7", "week": "يس 28–59", "month": "النمل 82–93 + القصص 1–11"}, {"day": 186, "juz": 24, "quarter": 185, "new": "الزمر 32–52", "yesterday": "الزمر 8–31", "week": "يس 60–83 + الصافات 1–21", "month": "القصص 12–28"}, {"day": 187, "juz": 24, "quarter": 186, "new": "الزمر 53–75", "yesterday": "الزمر 32–52", "week": "الصافات 22–82", "month": "القصص 29–50"}, {"day": 188, "juz": 24, "quarter": 187, "new": "غافر 1–20", "yesterday": "الزمر 53–75", "week": "الصافات 83–144", "month": "القصص 51–75"}, {"day": 189, "juz": 24, "quarter": 188, "new": "غافر 21–40", "yesterday": "غافر 1–20", "week": "الصافات 145–182 + ص 1–20", "month": "القصص 76–88"}, {"day": 190, "juz": 24, "quarter": 189, "new": "غافر 41–65", "yesterday": "غافر 21–40", "week": "ص 21–51", "month": "العنكبوت 1–25"}, {"day": 191, "juz": 24, "quarter": 190, "new": "غافر 66–85 + فصلت 1–8", "yesterday": "غافر 41–65", "week": "ص 52–88 + الزمر 1–7", "month": "العنكبوت 26–45"}, {"day": 192, "juz": 24, "quarter": 191, "new": "فصلت 9–24", "yesterday": "غافر 66–85 + فصلت 1–8", "week": "الزمر 8–31", "month": "العنكبوت 46–69"}, {"day": 193, "juz": 24, "quarter": 192, "new": "فصلت 25–46", "yesterday": "فصلت 9–24", "week": "الزمر 32–52", "month": "الروم 1–30"}, {"day": 194, "juz": 25, "quarter": 193, "new": "فصلت 47–54 + الشورى 1–12", "yesterday": "فصلت 25–46", "week": "الزمر 53–75", "month": "الروم 31–53"}, {"day": 195, "juz": 25, "quarter": 194, "new": "الشورى 13–26", "yesterday": "فصلت 47–54 + الشورى 1–12", "week": "غافر 1–20", "month": "الروم 54–60 + لقمان 1–21"}, {"day": 196, "juz": 25, "quarter": 195, "new": "الشورى 27–50", "yesterday": "الشورى 13–26", "week": "غافر 21–40", "month": "لقمان 22–34 + السجدة 1–10"}, {"day": 197, "juz": 25, "quarter": 196, "new": "الشورى 51–53 + الزخرف 1–23", "yesterday": "الشورى 27–50", "week": "غافر 41–65", "month": "السجدة 11–30"}, {"day": 198, "juz": 25, "quarter": 197, "new": "الزخرف 24–56", "yesterday": "الشورى 51–53 + الزخرف 1–23", "week": "غافر 66–85 + فصلت 1–8", "month": "الأحزاب 1–17"}, {"day": 199, "juz": 25, "quarter": 198, "new": "الزخرف 57–89 + الدخان 1–16", "yesterday": "الزخرف 24–56", "week": "فصلت 9–24", "month": "الأحزاب 18–30"}, {"day": 200, "juz": 25, "quarter": 199, "new": "الدخان 17–59 + الجاثية 1–11", "yesterday": "الزخرف 57–89 + الدخان 1–16", "week": "فصلت 25–46", "month": "الأحزاب 31–50"}, {"day": 201, "juz": 25, "quarter": 200, "new": "الجاثية 12–37", "yesterday": "الدخان 17–59 + الجاثية 1–11", "week": "فصلت 47–54 + الشورى 1–12", "month": "الأحزاب 51–59"}, {"day": 202, "juz": 26, "quarter": 201, "new": "الأحقاف 1–20", "yesterday": "الجاثية 12–37", "week": "الشورى 13–26", "month": "الأحزاب 60–73 + سبأ 1–9"}, {"day": 203, "juz": 26, "quarter": 202, "new": "الأحقاف 21–35 + محمد 1–9", "yesterday": "الأحقاف 1–20", "week": "الشورى 27–50", "month": "سبأ 10–23"}, {"day": 204, "juz": 26, "quarter": 203, "new": "محمد 10–32", "yesterday": "الأحقاف 21–35 + محمد 1–9", "week": "الشورى 51–53 + الزخرف 1–23", "month": "سبأ 24–45"}, {"day": 205, "juz": 26, "quarter": 204, "new": "محمد 33–38 + الفتح 1–17", "yesterday": "محمد 10–32", "week": "الزخرف 24–56", "month": "سبأ 46–54 + فاطر 1–14"}, {"day": 206, "juz": 26, "quarter": 205, "new": "الفتح 18–29", "yesterday": "محمد 33–38 + الفتح 1–17", "week": "الزخرف 57–89 + الدخان 1–16", "month": "فاطر 15–40"}, {"day": 207, "juz": 26, "quarter": 206, "new": "الحجرات 1–13", "yesterday": "الفتح 18–29", "week": "الدخان 17–59 + الجاثية 1–11", "month": "فاطر 41–45 + يس 1–27"}, {"day": 208, "juz": 26, "quarter": 207, "new": "الحجرات 14–18 + ق 1–26", "yesterday": "الحجرات 1–13", "week": "الجاثية 12–37", "month": "يس 28–59"}, {"day": 209, "juz": 26, "quarter": 208, "new": "ق 27–45 + الذاريات 1–30", "yesterday": "الحجرات 14–18 + ق 1–26", "week": "الأحقاف 1–20", "month": "يس 60–83 + الصافات 1–21"}, {"day": 210, "juz": 27, "quarter": 209, "new": "الذاريات 31–60 + الطور 1–23", "yesterday": "ق 27–45 + الذاريات 1–30", "week": "الأحقاف 21–35 + محمد 1–9", "month": "الصافات 22–82"}, {"day": 211, "juz": 27, "quarter": 210, "new": "الطور 24–49 + النجم 1–25", "yesterday": "الذاريات 31–60 + الطور 1–23", "week": "محمد 10–32", "month": "الصافات 83–144"}, {"day": 212, "juz": 27, "quarter": 211, "new": "النجم 26–62 + القمر 1–8", "yesterday": "الطور 24–49 + النجم 1–25", "week": "محمد 33–38 + الفتح 1–17", "month": "الصافات 145–182 + ص 1–20"}, {"day": 213, "juz": 27, "quarter": 212, "new": "القمر 9–55", "yesterday": "النجم 26–62 + القمر 1–8", "week": "الفتح 18–29", "month": "ص 21–51"}, {"day": 214, "juz": 27, "quarter": 213, "new": "الرحمن 1–78", "yesterday": "القمر 9–55", "week": "الحجرات 1–13", "month": "ص 52–88 + الزمر 1–7"}, {"day": 215, "juz": 27, "quarter": 214, "new": "الواقعة 1–74", "yesterday": "الرحمن 1–78", "week": "الحجرات 14–18 + ق 1–26", "month": "الزمر 8–31"}, {"day": 216, "juz": 27, "quarter": 215, "new": "الواقعة 75–96 + الحديد 1–15", "yesterday": "الواقعة 1–74", "week": "ق 27–45 + الذاريات 1–30", "month": "الزمر 32–52"}, {"day": 217, "juz": 27, "quarter": 216, "new": "الحديد 16–29", "yesterday": "الواقعة 75–96 + الحديد 1–15", "week": "الذاريات 31–60 + الطور 1–23", "month": "الزمر 53–75"}, {"day": 218, "juz": 28, "quarter": 217, "new": "المجادلة 1–13", "yesterday": "الحديد 16–29", "week": "الطور 24–49 + النجم 1–25", "month": "غافر 1–20"}, {"day": 219, "juz": 28, "quarter": 218, "new": "المجادلة 14–22 + الحشر 1–10", "yesterday": "المجادلة 1–13", "week": "النجم 26–62 + القمر 1–8", "month": "غافر 21–40"}, {"day": 220, "juz": 28, "quarter": 219, "new": "الحشر 11–24 + الممتحنة 1–6", "yesterday": "المجادلة 14–22 + الحشر 1–10", "week": "القمر 9–55", "month": "غافر 41–65"}, {"day": 221, "juz": 28, "quarter": 220, "new": "الممتحنة 7–13 + الصف 1–14", "yesterday": "الحشر 11–24 + الممتحنة 1–6", "week": "الرحمن 1–78", "month": "غافر 66–85 + فصلت 1–8"}, {"day": 222, "juz": 28, "quarter": 221, "new": "الجمعة 1–11 + المنافقون 1–3", "yesterday": "الممتحنة 7–13 + الصف 1–14", "week": "الواقعة 1–74", "month": "فصلت 9–24"}, {"day": 223, "juz": 28, "quarter": 222, "new": "المنافقون 4–11 + التغابن 1–18", "yesterday": "الجمعة 1–11 + المنافقون 1–3", "week": "الواقعة 75–96 + الحديد 1–15", "month": "فصلت 25–46"}, {"day": 224, "juz": 28, "quarter": 223, "new": "الطلاق 1–12", "yesterday": "المنافقون 4–11 + التغابن 1–18", "week": "الحديد 16–29", "month": "فصلت 47–54 + الشورى 1–12"}, {"day": 225, "juz": 28, "quarter": 224, "new": "التحريم 1–12", "yesterday": "الطلاق 1–12", "week": "المجادلة 1–13", "month": "الشورى 13–26"}, {"day": 226, "juz": 29, "quarter": 225, "new": "الملك 1–30", "yesterday": "التحريم 1–12", "week": "المجادلة 14–22 + الحشر 1–10", "month": "الشورى 27–50"}, {"day": 227, "juz": 29, "quarter": 226, "new": "القلم 1–52", "yesterday": "الملك 1–30", "week": "الحشر 11–24 + الممتحنة 1–6", "month": "الشورى 51–53 + الزخرف 1–23"}, {"day": 228, "juz": 29, "quarter": 227, "new": "الحاقة 1–52 + المعارج 1–18", "yesterday": "القلم 1–52", "week": "الممتحنة 7–13 + الصف 1–14", "month": "الزخرف 24–56"}, {"day": 229, "juz": 29, "quarter": 228, "new": "المعارج 19–44 + نوح 1–28", "yesterday": "الحاقة 1–52 + المعارج 1–18", "week": "الجمعة 1–11 + المنافقون 1–3", "month": "الزخرف 57–89 + الدخان 1–16"}, {"day": 230, "juz": 29, "quarter": 229, "new": "الجن 1–28 + المزمل 1–19", "yesterday": "المعارج 19–44 + نوح 1–28", "week": "المنافقون 4–11 + التغابن 1–18", "month": "الدخان 17–59 + الجاثية 1–11"}, {"day": 231, "juz": 29, "quarter": 230, "new": "المزمل 20 + المدثر 1–56", "yesterday": "الجن 1–28 + المزمل 1–19", "week": "الطلاق 1–12", "month": "الجاثية 12–37"}, {"day": 232, "juz": 29, "quarter": 231, "new": "القيامة 1–40 + الإنسان 1–18", "yesterday": "المزمل 20 + المدثر 1–56", "week": "التحريم 1–12", "month": "الأحقاف 1–20"}, {"day": 233, "juz": 29, "quarter": 232, "new": "الإنسان 19–31 + المرسلات 1–50", "yesterday": "القيامة 1–40 + الإنسان 1–18", "week": "الملك 1–30", "month": "الأحقاف 21–35 + محمد 1–9"}, {"day": 234, "juz": 30, "quarter": 233, "new": "النبأ 1–40 + النازعات 1–46", "yesterday": "الإنسان 19–31 + المرسلات 1–50", "week": "القلم 1–52", "month": "محمد 10–32"}, {"day": 235, "juz": 30, "quarter": 234, "new": "عبس 1–42 + التكوير 1–29", "yesterday": "النبأ 1–40 + النازعات 1–46", "week": "الحاقة 1–52 + المعارج 1–18", "month": "محمد 33–38 + الفتح 1–17"}, {"day": 236, "juz": 30, "quarter": 235, "new": "الانفطار 1–19 + المطففين 1–36", "yesterday": "عبس 1–42 + التكوير 1–29", "week": "المعارج 19–44 + نوح 1–28", "month": "الفتح 18–29"}, {"day": 237, "juz": 30, "quarter": 236, "new": "الانشقاق 1–25 + البروج 1–22 + الطارق 1–17", "yesterday": "الانفطار 1–19 + المطففين 1–36", "week": "الجن 1–28 + المزمل 1–19", "month": "الحجرات 1–13"}, {"day": 238, "juz": 30, "quarter": 237, "new": "الأعلى 1–19 + الغاشية 1–26 + الفجر 1–30", "yesterday": "الانشقاق 1–25 + البروج 1–22 + الطارق 1–17", "week": "المزمل 20 + المدثر 1–56", "month": "الحجرات 14–18 + ق 1–26"}, {"day": 239, "juz": 30, "quarter": 238, "new": "البلد 1–20 + الشمس 1–15 + الليل 1–21 + الضحى 1–11", "yesterday": "الأعلى 1–19 + الغاشية 1–26 + الفجر 1–30", "week": "القيامة 1–40 + الإنسان 1–18", "month": "ق 27–45 + الذاريات 1–30"}, {"day": 240, "juz": 30, "quarter": 239, "new": "الشرح 1–8 + التين 1–8 + العلق 1–19 + القدر 1–5 + البينة 1–8 + الزلزلة 1–8 + العاديات 1–8", "yesterday": "البلد 1–20 + الشمس 1–15 + الليل 1–21 + الضحى 1–11", "week": "الإنسان 19–31 + المرسلات 1–50", "month": "الذاريات 31–60 + الطور 1–23"}, {"day": 241, "juz": 30, "quarter": 240, "new": "العاديات 9–11 + القارعة 1–11 + التكاثر 1–8 + العصر 1–3 + الهمزة 1–9 + الفيل 1–5 + قريش 1–4 + الماعون 1–7 + الكوثر 1–3 + الكافرون 1–6 + النصر 1–3 + المسد 1–5 + الإخلاص 1–4 + الفلق 1–5 + الناس 1–6", "yesterday": "الشرح 1–8 + التين 1–8 + العلق 1–19 + القدر 1–5 + البينة 1–8 + الزلزلة 1–8 + العاديات 1–8", "week": "النبأ 1–40 + النازعات 1–46", "month": "الطور 24–49 + النجم 1–25"}];
 const DEFAULT_START='2026-08-30';
 const KEY='wirdi-state-v5', OLDKEY='wirdi-state-v3';
-const BASE={done:{},mastery:{},reviewLog:[],fixedReviews:{},notes:{},sessions:[],lightDates:{},mode:'flex',startDate:DEFAULT_START,weekGoal:7,monthGoal:30,theme:'system',memTime:'20:00',revTime:'22:00',encouragement:'yes',reciter:'ar.alafasy',hideInstall:false,freezeUntil:null,timerStart:null,timerAccum:0,quranBookmark:null,difficultAyahs:{},mushafLast:{mode:'today',page:1,surah:2},mushafFocus:false};
+const BASE={done:{},mastery:{},reviewLog:[],fixedReviews:{},notes:{},sessions:[],lightDates:{},mode:'flex',startDate:DEFAULT_START,weekGoal:7,monthGoal:30,theme:'system',memTime:'20:00',revTime:'22:00',encouragement:'yes',reciter:'ar.alafasy',hideInstall:false,freezeUntil:null,timerStart:null,timerAccum:0,quranBookmark:null,difficultAyahs:{},mushafLast:{mode:'today',page:1,surah:2},mushafFocus:false,ayahMastery:{},wordErrors:{},smartSessions:[],activeSmartSession:null,lastVoiceResults:[],studyAyahKey:null};
 const $=id=>document.getElementById(id);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -467,6 +627,7 @@ let mushafAyahs=[], revealIndex=0, cueMode=false, repeatLeft=0, repeatAyah=null;
 function ensureMushafState(){
  state.difficultAyahs=state.difficultAyahs||{};
  state.mushafLast=state.mushafLast||{mode:'today',page:1,surah:2};
+ state.ayahMastery=state.ayahMastery||{};state.wordErrors=state.wordErrors||{};state.smartSessions=state.smartSessions||[];
 }
 ensureMushafState();
 
@@ -504,15 +665,19 @@ function firstWord(text){return text.trim().split(/\s+/)[0]||''}
 function renderMushafAyahs(){
  if(!mushafAyahs.length){$('ayahs').innerHTML='<div class="note info">لا يوجد نص للعرض.</div>';return}
  $('ayahs').innerHTML=mushafAyahs.map((a,i)=>{
-   const difficult=state.difficultAyahs[ayahKey(a)]?' difficult':'';
-   const cue=cueMode?`<span class="cue">${firstWord(a.text)}</span> `:'';
-   return `<span class="ayah${difficult}" data-idx="${i}">${cue}<span class="ayahText">${a.text}</span><span class="ayahNum">${a.numberInSurah}</span></span>
-   <div class="ayahTools"><button class="btn soft" data-play="${i}">▶ استماع</button><button class="btn gold" data-diff="${i}">${state.difficultAyahs[ayahKey(a)]?'★ صعبة':'☆ آية صعبة'}</button><button class="btn soft" data-reveal="${i}">إخفاء/إظهار</button></div>`;
+   const key=ayahKey(a), difficult=state.difficultAyahs[key]?' difficult':'', cue=cueMode?`<span class="cue">${firstWord(a.text)}</span> `:'';
+   const words=a.text.split(/\s+/).map((w,wi)=>`<span class="word ${state.wordErrors[key]?.includes(wi)?'wordError':''}" data-word-ayah="${i}" data-word-idx="${wi}">${w}</span>`).join(' ');
+   const strength=ayahStrength(key), dots=[1,2,3,4,5].map(n=>`<span class="strDot ${n<=strength?'on':''}"></span>`).join('');
+   return `<span class="ayah${difficult}" data-idx="${i}">${cue}<span class="ayahText">${words}</span><span class="ayahNum">${a.numberInSurah}</span><span class="ayahStrength">${dots}</span></span>
+   <div class="ayahTools"><button class="btn soft" data-play="${i}">▶ استماع</button><button class="btn gold" data-diff="${i}">${state.difficultAyahs[key]?'★ صعبة':'☆ آية صعبة'}</button><button class="btn soft" data-reveal="${i}">إخفاء/إظهار</button></div>`;
  }).join(' ');
- $('ayahs').querySelectorAll('.ayah').forEach(e=>e.addEventListener('click',()=>e.classList.toggle('hiddenAyah')));
+ $('ayahs').classList.toggle('wordMode',wordErrorModeOn);
+ $('ayahs').querySelectorAll('.ayah').forEach(e=>e.addEventListener('click',ev=>{if(wordErrorModeOn)return;e.classList.toggle('hiddenAyah')}));
+ $('ayahs').querySelectorAll('[data-word-ayah]').forEach(w=>w.addEventListener('click',ev=>{if(!wordErrorModeOn)return;ev.stopPropagation();toggleWordError(+w.dataset.wordAyah,+w.dataset.wordIdx)}));
  $('ayahs').querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{$('ayahs').querySelector(`[data-idx="${b.dataset.reveal}"]`).classList.toggle('hiddenAyah')}));
  $('ayahs').querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>{const a=mushafAyahs[+b.dataset.diff],k=ayahKey(a);state.difficultAyahs[k]=!state.difficultAyahs[k];localStorage.setItem(KEY,JSON.stringify(state));renderMushafAyahs();toast('تم تحديث علامة الآية')}));
  $('ayahs').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>playMushafAyah(+b.dataset.play)));
+ updateWordErrorCount();refreshStudyAyahSelectors();
 }
 async function loadMushafView(){
  ensureMushafState();
@@ -591,6 +756,377 @@ async function downloadQuranOffline(){
  $('downloadText').textContent=ok===114?'اكتمل تحميل نص المصحف للأوفلاين ✓':`تم تحميل ${ok} سورة. يمكنك إعادة المحاولة.`;
 }
 
+
+let wordErrorModeOn=false, mqIndex=null, mqMode=null;
+let rangeQueue=[], rangePos=0, rangeCycles=0, rangeTargetCycles=0, rangeStopFlag=false;
+
+function ayahStrength(key){
+ const m=state.ayahMastery?.[key];
+ return m?clamp(m.level||1,1,5):1;
+}
+function setAyahStrength(a,rating){
+ state.ayahMastery=state.ayahMastery||{};
+ const k=ayahKey(a),cur=state.ayahMastery[k]||{level:1,reviews:0,last:null};
+ if(rating==='weak')cur.level=Math.max(1,(cur.level||1)-1);
+ if(rating==='good')cur.level=Math.min(5,(cur.level||1)+1);
+ if(rating==='excellent')cur.level=Math.min(5,(cur.level||1)+2);
+ cur.reviews=(cur.reviews||0)+1;cur.last=todayISO();
+ state.ayahMastery[k]=cur;
+}
+function toggleWordError(ayahIdx,wordIdx){
+ const a=mushafAyahs[ayahIdx];if(!a)return;
+ const k=ayahKey(a);state.wordErrors=state.wordErrors||{};state.wordErrors[k]=state.wordErrors[k]||[];
+ const arr=state.wordErrors[k],ix=arr.indexOf(wordIdx);
+ if(ix>=0)arr.splice(ix,1);else arr.push(wordIdx);
+ if(!arr.length)delete state.wordErrors[k];
+ localStorage.setItem(KEY,JSON.stringify(state));renderMushafAyahs();
+}
+function updateWordErrorCount(){
+ const n=Object.values(state.wordErrors||{}).reduce((s,a)=>s+(a?.length||0),0);
+ if($('wordErrorCount'))$('wordErrorCount').textContent=n+' كلمة معلّمة';
+}
+function currentLoadedIndexFromKey(key){return mushafAyahs.findIndex(a=>ayahKey(a)===key)}
+
+async function ensureTodayMushaf(){
+ if(!mushafAyahs.length){
+   $('mushafMode').value='today';await loadMushafView();
+ }
+}
+async function startSmartSessionFresh(){
+ $('mushafMode').value='today';
+ await loadMushafView();
+ if(!mushafAyahs.length){toast('تعذر تحميل ورد اليوم');return}
+ state.activeSmartSession={
+   startedAt:new Date().toISOString(),date:todayISO(),wardDay:PLAN[currentIndex()].day,
+   ayahIndex:0,stage:'read',results:[],linkMode:false
+ };
+ localStorage.setItem(KEY,JSON.stringify(state));renderSmartSession();
+}
+function sessionAyah(){const s=state.activeSmartSession;return s?mushafAyahs[s.ayahIndex]:null}
+function renderSmartSession(){
+ const s=state.activeSmartSession;
+ $('smartSessionBox').classList.toggle('hidden',!s);
+ $('sessionBadge').textContent=s?'جلسة جارية':'جاهزة';
+ if(!s){renderWeakAyahs();renderSessionHistory();return}
+ const a=sessionAyah();
+ if(!a){finishSmartSession();return}
+ const total=mushafAyahs.length, idx=s.ayahIndex+1, pct=Math.round((s.ayahIndex/total)*100);
+ $('sessionCounter').textContent=`آية ${idx} من ${total}`;
+ $('sessionProgressBar').style.width=pct+'%';
+ $('sessionAyahText').textContent=a.text;
+
+ let controls='',instruction='',step='';
+ if(s.stage==='read'){
+   step='1 · اقرأ';instruction='اقرأ الآية من المصحف بتركيز مرتين على الأقل.';
+   controls=`<div class="actions"><button class="btn primary" id="ssListen">استمع 3 مرات</button><button class="btn soft" id="ssReadDone">قرأت وفهمت موضعها</button></div>`;
+ }else if(s.stage==='hide'){
+   step='2 · أخفِ';instruction='أخفِ الآية وحاول تسميعها من الذاكرة.';
+   controls=`<div class="quizCard"><div class="quizPrompt">سمّع الآية الآن دون النظر</div></div><div class="actions"><button class="btn primary" id="ssRecited">تم التسميع</button><button class="btn gold" id="ssPeek">نظرة سريعة</button></div>`;
+ }else if(s.stage==='rate'){
+   step='3 · قيّم';instruction='قيّم تسميعك بصدق؛ التقييم يحدد قوة الآية في المراجعات القادمة.';
+   controls=`<div class="sessionRate"><button class="rate" data-ss-rate="weak">ضعيف</button><button class="rate" data-ss-rate="good">جيد</button><button class="rate" data-ss-rate="excellent">ممتاز</button></div>`;
+ }else if(s.stage==='link'){
+   step='4 · اربط';instruction='سمّع الآية السابقة مع الحالية متصلتين قبل الانتقال.';
+   const prev=mushafAyahs[s.ayahIndex-1];
+   controls=`<div class="quizCard"><b>اربط:</b><div class="quizPrompt">${prev?prev.text:''}<br>۞<br>${a.text}</div></div><div class="actions"><button class="btn primary" id="ssLinkDone">تم الربط</button><button class="btn soft" id="ssLinkListen">استمع للآيتين</button></div>`;
+ }
+ $('sessionStep').textContent=step;$('sessionInstruction').textContent=instruction;$('sessionControls').innerHTML=controls;
+
+ $('ssListen')?.addEventListener('click',()=>playSmartAyahThree());
+ $('ssReadDone')?.addEventListener('click',()=>{s.stage='hide';persistSession()});
+ $('ssRecited')?.addEventListener('click',()=>{s.stage='rate';persistSession()});
+ $('ssPeek')?.addEventListener('click',()=>toast(a.text));
+ document.querySelectorAll('[data-ss-rate]').forEach(b=>b.addEventListener('click',()=>smartRate(b.dataset.ssRate)));
+ $('ssLinkDone')?.addEventListener('click',()=>advanceSmartSession());
+ $('ssLinkListen')?.addEventListener('click',()=>playPair(s.ayahIndex-1,s.ayahIndex));
+}
+function persistSession(){localStorage.setItem(KEY,JSON.stringify(state));renderSmartSession()}
+async function playSmartAyahThree(){
+ const old=$('ayahRepeat').value;$('ayahRepeat').value='3';
+ await playMushafAyah(state.activeSmartSession.ayahIndex);
+ setTimeout(()=>{$('ayahRepeat').value=old},100);
+}
+function smartRate(rating){
+ const s=state.activeSmartSession,a=sessionAyah();if(!s||!a)return;
+ setAyahStrength(a,rating);
+ s.results=s.results||[];s.results.push({key:ayahKey(a),rating,time:new Date().toISOString()});
+ if(s.ayahIndex>0)s.stage='link';else advanceSmartSession();
+ persistSession();
+ renderMushafAyahs();
+}
+function advanceSmartSession(){
+ const s=state.activeSmartSession;if(!s)return;
+ s.ayahIndex++;
+ if(s.ayahIndex>=mushafAyahs.length){finishSmartSession();return}
+ s.stage='read';persistSession();
+}
+function finishSmartSession(){
+ const s=state.activeSmartSession;if(!s)return;
+ s.finishedAt=new Date().toISOString();
+ state.smartSessions=state.smartSessions||[];state.smartSessions.unshift(s);state.smartSessions=state.smartSessions.slice(0,30);
+ state.activeSmartSession=null;
+ localStorage.setItem(KEY,JSON.stringify(state));
+ $('smartSessionBox').classList.add('hidden');$('sessionBadge').textContent='مكتملة ✓';
+ renderWeakAyahs();renderSessionHistory();toast('تمت جلسة الحفظ الذكية ✓');
+}
+function resumeSmartSession(){
+ if(!state.activeSmartSession){toast('لا توجد جلسة محفوظة');return}
+ ensureTodayMushaf().then(()=>renderSmartSession());
+}
+function abandonSmartSession(){
+ if(!state.activeSmartSession){toast('لا توجد جلسة جارية');return}
+ if(confirm('إنهاء الجلسة الحالية وحفظ ما تم فيها؟'))finishSmartSession();
+}
+async function playPair(i1,i2){
+ if(i1<0||i2>=mushafAyahs.length)return;
+ rangeQueue=[mushafAyahs[i1],mushafAyahs[i2]];rangePos=0;rangeCycles=0;rangeTargetCycles=1;rangeStopFlag=false;await playRangeCurrent();
+}
+
+function startFirstWordQuiz(){
+ if(!mushafAyahs.length){toast('افتح وردًا أو سورة أولًا');return}
+ mqMode='first';mqIndex=Math.floor(Math.random()*mushafAyahs.length);
+ const a=mushafAyahs[mqIndex];
+ const words=a.text.trim().split(/\s+/),cue=words.slice(0,Math.min(2,words.length)).join(' ');
+ $('mushafQuizPrompt').textContent='أكمل الآية من: '+cue+' …';
+ $('mushafQuizAnswer').textContent=a.text;
+ showMQ();
+}
+function startNextAyahQuiz(){
+ if(mushafAyahs.length<2){toast('افتح مقطعًا فيه آيتان على الأقل');return}
+ mqMode='next';mqIndex=Math.floor(Math.random()*(mushafAyahs.length-1));
+ $('mushafQuizPrompt').textContent='ما الآية التالية بعد:\n'+mushafAyahs[mqIndex].text;
+ $('mushafQuizAnswer').textContent=mushafAyahs[mqIndex+1].text;
+ showMQ();
+}
+function showMQ(){
+ $('mushafQuiz').classList.remove('hidden');$('mushafQuizAnswer').classList.add('hidden');$('mushafQuizRates').classList.add('hidden');
+}
+function rateMQ(rating){
+ const target=mqMode==='next'?mushafAyahs[mqIndex+1]:mushafAyahs[mqIndex];
+ if(target)setAyahStrength(target,rating);
+ localStorage.setItem(KEY,JSON.stringify(state));renderMushafAyahs();renderWeakAyahs();
+ $('mushafQuiz').classList.add('hidden');toast('تم تسجيل نتيجة الاختبار');
+}
+
+function buildRangeQueue(){
+ const from=clamp(+$('rangeFrom').value||1,1,mushafAyahs.length);
+ const to=clamp(+$('rangeTo').value||from,from,mushafAyahs.length);
+ return mushafAyahs.slice(from-1,to);
+}
+async function startRange(){
+ if(!mushafAyahs.length){toast('افتح وردًا أو سورة أولًا');return}
+ rangeQueue=buildRangeQueue();rangePos=0;rangeCycles=0;rangeTargetCycles=+$('rangeRepeats').value||1;rangeStopFlag=false;
+ $('rangeStatus').textContent=`تشغيل ${rangeQueue.length} آية × ${rangeTargetCycles} مرات`;
+ await playRangeCurrent();
+}
+async function playRangeCurrent(){
+ if(rangeStopFlag||!rangeQueue.length)return;
+ const a=rangeQueue[rangePos];
+ try{
+   const data=await qfetch(apiURL(`ayah/${a.number}/${$('mushafReciter').value}`));
+   $('ayahAudio').src=data.audio;await $('ayahAudio').play();
+   $('rangeStatus').textContent=`الدورة ${rangeCycles+1}/${rangeTargetCycles} · الآية ${rangePos+1}/${rangeQueue.length}`;
+ }catch(e){toast('تعذر تشغيل النطاق')}
+}
+function rangeEnded(){
+ if(rangeStopFlag||!rangeQueue.length)return false;
+ rangePos++;
+ if(rangePos>=rangeQueue.length){rangePos=0;rangeCycles++}
+ if(rangeCycles>=rangeTargetCycles){$('rangeStatus').textContent='تم التكرار ✓';rangeQueue=[];return true}
+ playRangeCurrent();return true;
+}
+async function startLinkMethod(){
+ if(!mushafAyahs.length){toast('افتح وردًا أو سورة أولًا');return}
+ const from=clamp(+$('rangeFrom').value||1,1,mushafAyahs.length);
+ const to=clamp(+$('rangeTo').value||Math.min(from+3,mushafAyahs.length),from,mushafAyahs.length);
+ let q=[];
+ for(let end=from;end<=to;end++){for(let i=from;i<=end;i++)q.push(mushafAyahs[i-1])}
+ rangeQueue=q;rangePos=0;rangeCycles=0;rangeTargetCycles=1;rangeStopFlag=false;
+ $('rangeStatus').textContent='طريقة الربط: 1 ثم 1+2 ثم 1+2+3 …';
+ await playRangeCurrent();
+}
+function stopRangePlayback(){rangeStopFlag=true;rangeQueue=[];$('ayahAudio').pause();$('rangeStatus').textContent='تم الإيقاف'}
+
+function renderWeakAyahs(){
+ if(!$('weakAyahs'))return;
+ const entries=Object.entries(state.ayahMastery||{}).sort((a,b)=>(a[1].level||1)-(b[1].level||1)).slice(0,8);
+ $('weakAyahs').innerHTML=entries.length?entries.map(([k,v])=>{
+   const [s,a]=k.split(':').map(Number),name=Object.keys(SURAH_NUM).find(n=>SURAH_NUM[n]===s)||('سورة '+s);
+   return `<div class="weakAyah"><div class="row"><b>${name} · آية ${a}</b><span class="pill">${v.level||1}/5</span></div><small>${(state.wordErrors?.[k]?.length||0)} أخطاء كلمات مسجلة</small></div>`;
+ }).join(''):'<div class="note info">نتائج الآيات ستظهر بعد أول جلسة أو اختبار.</div>';
+}
+function renderSessionHistory(){
+ if(!$('sessionHistory'))return;
+ const arr=state.smartSessions||[];
+ $('sessionHistory').innerHTML=arr.length?arr.slice(0,7).map(s=>{
+   const res=s.results||[],good=res.filter(x=>x.rating==='good'||x.rating==='excellent').length,pct=res.length?Math.round(good/res.length*100):0;
+   return `<div class="historyRow"><span>${fmt(s.date)}</span><div><b>ورد يوم ${s.wardDay}</b><small>${res.length} آية تم تقييمها</small></div><span class="pill">${pct}%</span></div>`;
+ }).join(''):'<div class="note info">لا توجد جلسات سابقة.</div>';
+}
+
+
+let fullQuranIndex=null, speechRec=null, interimVoice='', finalVoice='';
+
+function normalizeArabic(s){
+ return (s||'')
+  .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'')
+  .replace(/ـ/g,'')
+  .replace(/[إأآٱ]/g,'ا')
+  .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ى/g,'ي')
+  .replace(/[^\u0621-\u063A\u0641-\u064A\s]/g,' ')
+  .replace(/\s+/g,' ').trim();
+}
+function qTokens(s){return normalizeArabic(s).split(' ').filter(Boolean)}
+function lev(a,b){
+ const m=a.length,n=b.length,dp=Array(n+1).fill(0).map((_,i)=>i);
+ for(let i=1;i<=m;i++){
+   let prev=dp[0];dp[0]=i;
+   for(let j=1;j<=n;j++){
+     const old=dp[j];
+     dp[j]=Math.min(dp[j]+1,dp[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));
+     prev=old;
+   }
+ }
+ return dp[n];
+}
+function tokenDiff(expected,heard){
+ const e=qTokens(expected),h=qTokens(heard),m=e.length,n=h.length;
+ const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+ const bt=Array.from({length:m+1},()=>Array(n+1).fill(null));
+ for(let i=1;i<=m;i++){dp[i][0]=i;bt[i][0]='del'}
+ for(let j=1;j<=n;j++){dp[0][j]=j;bt[0][j]='ins'}
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+   const subCost=e[i-1]===h[j-1]?0:Math.min(1,lev(e[i-1],h[j-1])/Math.max(e[i-1].length,h[j-1].length));
+   const opts=[[dp[i-1][j]+1,'del'],[dp[i][j-1]+1,'ins'],[dp[i-1][j-1]+subCost,subCost<.35?'ok':'sub']];
+   opts.sort((a,b)=>a[0]-b[0]);dp[i][j]=opts[0][0];bt[i][j]=opts[0][1];
+ }
+ let i=m,j=n,out=[];
+ while(i||j){
+   const op=bt[i][j];
+   if(op==='ok'){out.push({w:e[i-1],c:'ok'});i--;j--}
+   else if(op==='sub'){out.push({w:e[i-1],c:'miss',heard:h[j-1]});i--;j--}
+   else if(op==='del'){out.push({w:e[i-1],c:'miss'});i--}
+   else{out.push({w:h[j-1],c:'extra'});j--}
+ }
+ out.reverse();
+ const score=Math.round(Math.max(0,1-dp[m][n]/Math.max(1,m))*100);
+ return {score,out};
+}
+function selectedMushafAyah(selectId){
+ const i=+$(selectId).value;
+ return Number.isFinite(i)?mushafAyahs[i]:null;
+}
+function refreshStudyAyahSelectors(){
+ const sels=['voiceAyahSelect','similarAyahSelect','tafsirAyahSelect'];
+ sels.forEach(id=>{
+  const el=$(id); if(!el)return;
+  const old=el.value;el.innerHTML='';
+  mushafAyahs.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${a.surah?.number||''}:${a.numberInSurah} — آية ${a.numberInSurah}`;el.appendChild(o)});
+  if(old&&+old<mushafAyahs.length)el.value=old;
+ });
+}
+async function loadFullQuranIndex(){
+ if(fullQuranIndex)return fullQuranIndex;
+ $('quranSearchStatus').textContent='تحميل فهرس القرآن…';
+ const data=await qfetch(apiURL('quran/quran-simple-clean'));
+ fullQuranIndex=[];
+ data.surahs.forEach(s=>s.ayahs.forEach(a=>fullQuranIndex.push({
+   number:a.number,surah:s.number,surahName:s.name,ayah:a.numberInSurah,text:a.text,norm:normalizeArabic(a.text)
+ })));
+ $('quranSearchStatus').textContent='الفهرس جاهز · '+fullQuranIndex.length+' آية';
+ return fullQuranIndex;
+}
+function showSearchResults(rows){
+ $('quranSearchResults').innerHTML=rows.length?rows.map(r=>`<button class="searchResult" data-open-q="${r.surah}:${r.ayah}"><b>${r.surahName} · ${r.surah}:${r.ayah}</b><div class="qtext">${r.text}</div></button>`).join(''):'<div class="note">لا توجد نتائج.</div>';
+ document.querySelectorAll('[data-open-q]').forEach(b=>b.addEventListener('click',()=>openVerseFromSearch(b.dataset.openQ)));
+}
+async function searchQuran(){
+ const q=normalizeArabic($('quranSearchInput').value);
+ if(q.length<2){toast('اكتب كلمتين أو كلمة واضحة للبحث');return}
+ try{
+   const idx=await loadFullQuranIndex();
+   const rows=idx.filter(x=>x.norm.includes(q)).slice(0,100);
+   $('quranSearchStatus').textContent=rows.length+' نتيجة'+(rows.length===100?' (أول 100)':'');
+   showSearchResults(rows);
+ }catch(e){
+   try{
+     const data=await qfetch(apiURL(`search/${encodeURIComponent($('quranSearchInput').value)}/all/quran-simple-clean`));
+     const rows=(data.matches||[]).map(a=>({surah:a.surah.number,surahName:a.surah.name,ayah:a.numberInSurah,text:a.text}));
+     $('quranSearchStatus').textContent=rows.length+' نتيجة من البحث المباشر';showSearchResults(rows.slice(0,100));
+   }catch(err){$('quranSearchStatus').textContent='تعذر البحث الآن';}
+ }
+}
+async function openVerseFromSearch(key){
+ const [s,a]=key.split(':').map(Number);$('mushafMode').value='surah';$('surahSelect').value=s;
+ await loadMushafView();
+ const idx=mushafAyahs.findIndex(x=>x.numberInSurah===a);
+ if(idx>=0){setTimeout(()=>document.querySelector(`#ayahs [data-idx="${idx}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),100)}
+ document.querySelector('[data-tab="mushaf"]')?.click();
+}
+function jaccardScore(a,b){
+ const A=new Set(qTokens(a)),B=new Set(qTokens(b));let inter=0;A.forEach(x=>{if(B.has(x))inter++});
+ return inter/Math.max(1,A.size+B.size-inter);
+}
+function bigramScore(a,b){
+ const t=s=>{const x=qTokens(s),r=[];for(let i=0;i<x.length-1;i++)r.push(x[i]+' '+x[i+1]);return new Set(r)};
+ const A=t(a),B=t(b);let inter=0;A.forEach(x=>{if(B.has(x))inter++});return inter/Math.max(1,Math.max(A.size,B.size));
+}
+async function findSimilar(){
+ const a=selectedMushafAyah('similarAyahSelect');if(!a){toast('افتح آيات أولًا');return}
+ $('similarStatus').textContent='تحليل نص القرآن…';
+ try{
+  const idx=await loadFullQuranIndex(),target=a.text,key=ayahKey(a),limit=+$('similarCount').value||5;
+  const rows=idx.map(x=>({...x,score:.58*jaccardScore(target,x.text)+.42*bigramScore(target,x.text)}))
+    .filter(x=>(x.surah+':'+x.ayah)!==key&&x.score>.18)
+    .sort((x,y)=>y.score-x.score).slice(0,limit);
+  $('similarStatus').textContent='أقرب '+rows.length+' آيات نصيًا';
+  $('similarResults').innerHTML=rows.length?rows.map(r=>`<button class="searchResult" data-open-q="${r.surah}:${r.ayah}"><div class="row"><b>${r.surahName} · ${r.surah}:${r.ayah}</b><span class="pill">${Math.round(r.score*100)}%</span></div><div class="qtext">${r.text}</div><div class="simScore">التشابه هنا نصي للمساعدة في الحفظ، وليس تصنيفًا علميًا للمتشابهات.</div></button>`).join(''):'<div class="note">لم أجد تشابهًا نصيًا قويًا.</div>';
+  document.querySelectorAll('#similarResults [data-open-q]').forEach(b=>b.addEventListener('click',()=>openVerseFromSearch(b.dataset.openQ)));
+ }catch(e){$('similarStatus').textContent='تعذر تحليل المتشابهات الآن'}
+}
+async function loadTafsir(){
+ const a=selectedMushafAyah('tafsirAyahSelect');if(!a){toast('افتح آيات أولًا');return}
+ const ed=$('tafsirEdition').value;$('tafsirStatus').textContent='تحميل التفسير…';$('tafsirText').classList.add('hidden');
+ try{
+  const d=await qfetch(apiURL(`ayah/${a.number}/${ed}`));
+  $('tafsirText').textContent=d.text;$('tafsirText').classList.remove('hidden');$('tafsirStatus').textContent=(d.edition?.name||'التفسير')+' · '+a.surah.number+':'+a.numberInSurah;
+ }catch(e){$('tafsirStatus').textContent='هذا التفسير غير متاح حاليًا من المصدر. جرّب التفسير الآخر.'}
+}
+
+function speechSupported(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition)}
+function setupSpeech(){
+ if(!speechSupported()){
+   $('voiceSupport').innerHTML='<b>التسميع الصوتي غير متاح في هذا المتصفح.</b> جرّب Safari محدثًا، وإذا ظل غير متاح فالميزة تحتاج نسخة Native أو خدمة تعرف صوتي خارجية.';
+   $('voiceStart').disabled=true;return;
+ }
+ $('voiceSupport').innerHTML='الميزة مدعومة على جهازك، لكنها <b>تقريبية</b> وتعتمد على دقة التعرف على العربية في النظام.';
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;speechRec=new R();
+ speechRec.lang='ar-SA';speechRec.continuous=true;speechRec.interimResults=true; speechRec.maxAlternatives=1;
+ speechRec.onstart=()=>{interimVoice='';finalVoice='';$('voiceTranscript').textContent='أسمعك الآن…';$('voiceStart').disabled=true};
+ speechRec.onresult=e=>{
+   let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalVoice+=' '+t;else interim+=t}
+   $('voiceTranscript').textContent=(finalVoice+' '+interim).trim()||'أسمعك الآن…';
+ };
+ speechRec.onerror=e=>{toast('تعذر التعرف على الصوت: '+e.error);$('voiceStart').disabled=false};
+ speechRec.onend=()=>{$('voiceStart').disabled=false;evaluateVoice((finalVoice+' '+interimVoice).trim()||$('voiceTranscript').textContent)};
+}
+function startVoice(){
+ const a=selectedMushafAyah('voiceAyahSelect');if(!a){toast('افتح آية أولًا');return}
+ if(!speechRec)setupSpeech();if(!speechRec)return;
+ $('voiceResult').classList.add('hidden');try{speechRec.start()}catch(e){toast('التسميع يعمل بالفعل')}
+}
+function stopVoice(){try{speechRec?.stop()}catch(e){}}
+function evaluateVoice(transcript){
+ const a=selectedMushafAyah('voiceAyahSelect');if(!a||!transcript||transcript==='أسمعك الآن…')return;
+ const r=tokenDiff(a.text,transcript);$('voiceScore').textContent=r.score+'%';$('scoreRing').style.setProperty('--score',r.score);
+ $('voiceDiff').innerHTML=r.out.map(x=>`<span class="diffWord ${x.c}" title="${x.heard?'سمع: '+x.heard:''}">${x.w}</span>`).join(' ');
+ $('voiceResult').classList.remove('hidden');
+ state.lastVoiceResults=state.lastVoiceResults||[];state.lastVoiceResults.unshift({date:todayISO(),key:ayahKey(a),score:r.score,heard:transcript});state.lastVoiceResults=state.lastVoiceResults.slice(0,30);
+ if(r.score<70)setAyahStrength(a,'weak');else if(r.score<90)setAyahStrength(a,'good');else setAyahStrength(a,'excellent');
+ localStorage.setItem(KEY,JSON.stringify(state));renderMushafAyahs();renderWeakAyahs();
+}
+function clearVoice(){finalVoice='';interimVoice='';$('voiceTranscript').textContent='سيظهر هنا ما التقطه الهاتف…';$('voiceResult').classList.add('hidden')}
+
 function renderPlanList(){
  const q=$('search').value.trim(),j=$('juzFilter').value,s=$('statusFilter').value;$('planList').innerHTML='';
  PLAN.filter(x=>{const done=!!state.done[x.day],weak=done&&masteryData(x.day).level<=1;return(!q||x.new.includes(q)||String(x.day).includes(q))&&(!j||String(x.juz)===j)&&(!s||(s==='done'&&done)||(s==='pending'&&!done)||(s==='weak'&&weak))}).forEach(x=>{
@@ -638,7 +1174,7 @@ function renderBadges(){
 function renderSettings(){
  $('mode').value=state.mode;$('startDate').value=state.startDate;$('weekGoal').value=state.weekGoal;$('monthGoal').value=state.monthGoal;$('theme').value=state.theme;$('memTime').value=state.memTime;$('revTime').value=state.revTime;$('encouragement').value=state.encouragement||'yes';$('reciter').value=state.reciter||'ar.alafasy';$('installCard').classList.toggle('hidden',state.hideInstall);
 }
-function render(){renderToday();renderJuz();renderSurahs();renderCalendar();renderPlanList();renderReview();renderStats();renderSettings();renderTimer()}
+function render(){renderToday();renderJuz();renderSurahs();renderCalendar();renderPlanList();renderReview();renderStats();renderSettings();renderTimer();renderWeakAyahs();renderSessionHistory();if(state.activeSmartSession)renderSmartSession()}
 function startTest(mode){
  const done=PLAN.filter(x=>state.done[x.day]);if(!done.length){toast('احفظ وردًا واحدًا على الأقل أولًا');return}
  testMode=mode;let x=done[Math.floor(Math.random()*done.length)];if(mode==='next'&&x.day>=PLAN.length)x=done[0];testDay=x.day;
@@ -653,6 +1189,32 @@ function ensureTimerLoop(){if(timerInterval)return;timerInterval=setInterval(()=
 function currentMonthReset(){calCursor=new Date();renderCalendar()}
 function exportState(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wirdi-backup-'+todayISO()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 function network(){$('conn').textContent=navigator.onLine?'متصل':'جاهز دون إنترنت'}
+
+
+$('startSmartSession').addEventListener('click',startSmartSessionFresh);
+$('resumeSmartSession').addEventListener('click',resumeSmartSession);
+$('endSmartSession').addEventListener('click',abandonSmartSession);
+$('firstWordQuiz').addEventListener('click',startFirstWordQuiz);
+$('nextAyahQuiz').addEventListener('click',startNextAyahQuiz);
+$('mushafQuizReveal').addEventListener('click',()=>{$('mushafQuizAnswer').classList.remove('hidden');$('mushafQuizRates').classList.remove('hidden')});
+document.querySelectorAll('[data-mq-rate]').forEach(b=>b.addEventListener('click',()=>rateMQ(b.dataset.mqRate)));
+$('wordErrorMode').addEventListener('click',()=>{wordErrorModeOn=!wordErrorModeOn;$('wordErrorMode').textContent=wordErrorModeOn?'إنهاء تحديد الأخطاء':'تحديد أخطاء الكلمات';renderMushafAyahs()});
+$('playRange').addEventListener('click',startRange);$('linkMethod').addEventListener('click',startLinkMethod);$('stopRange').addEventListener('click',stopRangePlayback);
+
+
+document.querySelectorAll('.studyTabBtn').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.studyTabBtn').forEach(x=>{x.classList.remove('primary');x.classList.add('soft')});
+ b.classList.add('primary');b.classList.remove('soft');
+ document.querySelectorAll('.studyPane').forEach(x=>x.classList.remove('active'));$(b.dataset.study).classList.add('active');
+}));
+$('quranSearchBtn').addEventListener('click',searchQuran);
+$('quranSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchQuran()});
+$('similarBtn').addEventListener('click',findSimilar);
+$('tafsirBtn').addEventListener('click',loadTafsir);
+$('voiceStart').addEventListener('click',startVoice);
+$('voiceStop').addEventListener('click',stopVoice);
+$('voiceClear').addEventListener('click',clearVoice);
+setupSpeech();
 
 SURAH_NAMES.forEach(name=>{
  const o=document.createElement('option');
@@ -690,7 +1252,7 @@ $('openBookmark').addEventListener('click',()=>{
  loadMushafView();
 });
 $('mushafReciter').addEventListener('change',e=>{state.reciter=e.target.value;localStorage.setItem(KEY,JSON.stringify(state))});
-$('ayahAudio').addEventListener('ended',()=>{repeatLeft--;if(repeatLeft>0)playRepeatCurrent()});
+$('ayahAudio').addEventListener('ended',()=>{if(rangeQueue.length){rangeEnded();return}repeatLeft--;if(repeatLeft>0)playRepeatCurrent()});
 $('downloadQuran').addEventListener('click',downloadQuranOffline);
 
 for(let i=1;i<=30;i++){const o=document.createElement('option');o.value=i;o.textContent='الجزء '+i;$('juzFilter').appendChild(o)}
