@@ -69,6 +69,55 @@ label{display:block;font-weight:800;margin:12px 0 5px}input,select{width:100%;mi
 .audioMini.show{display:flex}.audioMini .audioInfo{flex:1;min-width:0}.audioMini b,.audioMini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.audioMini small{color:var(--muted)}
 .audioRound{width:39px;height:39px;border-radius:50%;border:0;background:var(--green);color:#fff;font-weight:900}
 
+
+/* تأثير تقليب صفحة خفيف مع الحفاظ على شكل المصحف الحالي */
+.mushafPaper{
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  will-change:transform,opacity,filter;
+  perspective:1600px;
+}
+.mushafPaper.turn-next-out{
+  transform-origin:right center;
+  animation:wirdiNextOut .18s ease-in forwards;
+}
+.mushafPaper.turn-next-in{
+  transform-origin:left center;
+  animation:wirdiNextIn .24s cubic-bezier(.2,.75,.25,1);
+}
+.mushafPaper.turn-prev-out{
+  transform-origin:left center;
+  animation:wirdiPrevOut .18s ease-in forwards;
+}
+.mushafPaper.turn-prev-in{
+  transform-origin:right center;
+  animation:wirdiPrevIn .24s cubic-bezier(.2,.75,.25,1);
+}
+@keyframes wirdiNextOut{
+  0%{transform:translateX(0) rotateY(0deg) scale(1);opacity:1;filter:brightness(1)}
+  55%{transform:translateX(5%) rotateY(-8deg) scale(.995);opacity:.72;filter:brightness(.94)}
+  100%{transform:translateX(12%) rotateY(-16deg) scale(.985);opacity:.08;filter:brightness(.82)}
+}
+@keyframes wirdiNextIn{
+  0%{transform:translateX(-10%) rotateY(14deg) scale(.985);opacity:.08;filter:brightness(.84)}
+  55%{transform:translateX(-3%) rotateY(5deg) scale(.995);opacity:.78;filter:brightness(.96)}
+  100%{transform:translateX(0) rotateY(0deg) scale(1);opacity:1;filter:brightness(1)}
+}
+@keyframes wirdiPrevOut{
+  0%{transform:translateX(0) rotateY(0deg) scale(1);opacity:1;filter:brightness(1)}
+  55%{transform:translateX(-5%) rotateY(8deg) scale(.995);opacity:.72;filter:brightness(.94)}
+  100%{transform:translateX(-12%) rotateY(16deg) scale(.985);opacity:.08;filter:brightness(.82)}
+}
+@keyframes wirdiPrevIn{
+  0%{transform:translateX(10%) rotateY(-14deg) scale(.985);opacity:.08;filter:brightness(.84)}
+  55%{transform:translateX(3%) rotateY(-5deg) scale(.995);opacity:.78;filter:brightness(.96)}
+  100%{transform:translateX(0) rotateY(0deg) scale(1);opacity:1;filter:brightness(1)}
+}
+@media (prefers-reduced-motion:reduce){
+ .mushafPaper.turn-next-out,.mushafPaper.turn-next-in,
+ .mushafPaper.turn-prev-out,.mushafPaper.turn-prev-in{animation-duration:.01ms!important}
+}
+
 @media(max-width:480px){.app{padding-left:9px;padding-right:9px}.reviewCard{grid-template-columns:60px 1fr auto}.juzGrid{grid-template-columns:repeat(5,1fr);gap:5px}.juz{padding:8px 2px}}
 </style>
 </head>
@@ -305,27 +354,48 @@ async function wardStartPage(){
  try{const r=await fetch(`https://api.alquran.cloud/v1/ayah/${seg.surah}:${seg.start}/quran-uthmani-quran-academy`);const d=await r.json();return d.data.page||SURAH_START[seg.surah]||1}catch(e){return SURAH_START[seg.surah]||1}
 }
 async function gotoWard(){activateTab('mushaf');const p=await wardStartPage();loadPage(p)}
-function changePage(n){loadPage(currentPage+n)}
+let pageTurning=false;
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+async function changePage(n){
+ if(pageTurning)return;
+ const target=Math.max(1,Math.min(604,currentPage+n));
+ if(target===currentPage)return;
+ pageTurning=true;
+ const paper=$('mushafPaper');
+ const outClass=n>0?'turn-next-out':'turn-prev-out';
+ const inClass=n>0?'turn-next-in':'turn-prev-in';
+ paper.classList.remove('turn-next-out','turn-next-in','turn-prev-out','turn-prev-in');
+ void paper.offsetWidth;
+ paper.classList.add(outClass);
+ await wait(175);
+ await loadPage(target);
+ paper.classList.remove(outClass);
+ void paper.offsetWidth;
+ paper.classList.add(inClass);
+ await wait(245);
+ paper.classList.remove(inClass);
+ pageTurning=false;
+}
 function toggleVerseHidden(k){document.querySelectorAll(`[data-verse="${k}"]`).forEach(e=>e.classList.toggle('hiddenVerse'))}
 
-const AUDIO_DIRS={
- 'ar.alafasy':'Alafasy_64kbps',
- 'ar.husary':'Husary_64kbps',
- 'ar.minshawi':'Minshawy_Mujawwad_64kbps',
- 'ar.abdulbasitmurattal':'Abdul_Basit_Murattal_64kbps',
- 'Alafasy_64kbps':'Alafasy_64kbps',
- 'Husary_64kbps':'Husary_64kbps',
- 'Minshawy_Mujawwad_64kbps':'Minshawy_Mujawwad_64kbps',
- 'Abdul_Basit_Murattal_64kbps':'Abdul_Basit_Murattal_64kbps'
+const AYAH_COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+const AUDIO_CFG={
+ 'ar.alafasy':{edition:'ar.alafasy',rates:[128,64]},
+ 'ar.husary':{edition:'ar.husary',rates:[128,64]},
+ 'ar.minshawi':{edition:'ar.minshawi',rates:[128,64]},
+ 'ar.abdulbasitmurattal':{edition:'ar.abdulbasit',rates:[192,128,64]},
+ 'ar.abdulbasit':{edition:'ar.abdulbasit',rates:[192,128,64]}
 };
-function pad3(n){return String(+n).padStart(3,'0')}
+function globalAyahNumber(k){
+ const [surah,ayah]=k.split(':').map(Number);
+ let n=ayah;
+ for(let i=0;i<surah-1;i++)n+=AYAH_COUNTS[i];
+ return n;
+}
 function audioCandidates(k){
- const [s,a]=k.split(':').map(Number),file=pad3(s)+pad3(a)+'.mp3';
- const dir=AUDIO_DIRS[state.reciter]||'Alafasy_64kbps';
- return [
-  `https://audio.qurankareem.co/${dir}/${file}`,
-  `https://everyayah.com/data/${dir}/${file}`
- ];
+ const n=globalAyahNumber(k);
+ const cfg=AUDIO_CFG[state.reciter]||AUDIO_CFG['ar.alafasy'];
+ return cfg.rates.map(rate=>`https://cdn.islamic.network/quran/audio/${rate}/${cfg.edition}/${n}.mp3`);
 }
 function verseLabel(k){
  const [s,a]=k.split(':').map(Number);
@@ -333,33 +403,39 @@ function verseLabel(k){
  return `${n} · آية ${a}`;
 }
 let audioSources=[],audioSourceIndex=0;
-async function playAudioSource(){
+function playAudioSource(){
  const audio=$('audio');
  if(audioSourceIndex>=audioSources.length){
-   $('audioStatus').textContent='تعذر تشغيل الصوت من المصدرين';
+   $('audioStatus').textContent='تعذر تشغيل التلاوة';
    $('audioPlayPause').textContent='▶';
    return;
  }
+ audio.pause();
  audio.src=audioSources[audioSourceIndex];
  audio.load();
- try{
-   await audio.play();
-   $('audioStatus').textContent=repeatLeft>1?'تكرار ×'+repeatLeft:'يعمل الآن';
-   $('audioPlayPause').textContent='Ⅱ';
- }catch(e){
-   audioSourceIndex++;
-   playAudioSource();
+ $('audioStatus').textContent=audioSourceIndex?'تجربة جودة صوت بديلة…':'جارٍ التشغيل…';
+ const promise=audio.play();
+ if(promise&&typeof promise.catch==='function'){
+   promise.catch(()=>{
+     audioSourceIndex++;
+     if(audioSourceIndex<audioSources.length)playAudioSource();
+     else{
+       $('audioStatus').textContent='تعذر تشغيل التلاوة';
+       $('audioPlayPause').textContent='▶';
+     }
+   });
  }
 }
 
-async function audioVerse(k,repeats=1){
+function audioVerse(k,repeats=1){
  if(!k)return;
  repeatLeft=repeats;
- audioSources=audioCandidates(k);audioSourceIndex=0;
+ audioSources=audioCandidates(k);
+ audioSourceIndex=0;
  $('audioTitle').textContent=verseLabel(k);
- $('audioStatus').textContent='جارٍ تحميل التلاوة…';
+ $('audioStatus').textContent='جارٍ تشغيل التلاوة…';
  $('audioMini').classList.add('show');
- await playAudioSource();
+ playAudioSource();
 }
 async function loadTafsir(k){
  $('tafsirSheet').classList.remove('hidden');$('tafsirTitle').textContent='تفسير '+k;$('tafsirText').textContent='جارٍ التحميل…';
@@ -393,10 +469,10 @@ $('audio').onended=()=>{
 $('audio').onerror=()=>{
  if(audioSourceIndex+1<audioSources.length){
    audioSourceIndex++;
-   $('audioStatus').textContent='تجربة مصدر صوت احتياطي…';
+   $('audioStatus').textContent='تجربة جودة صوت بديلة…';
    playAudioSource();
  }else{
-   $('audioStatus').textContent='تعذر تشغيل الصوت';
+   $('audioStatus').textContent='تعذر تحميل التلاوة';
    $('audioPlayPause').textContent='▶';
  }
 };
