@@ -1,14 +1,14 @@
 {
   "name": "وِردي — حفظ القرآن",
   "short_name": "وِردي",
-  "description": "احفظ وراجع وثبّت القرآن من داخل التطبيق.",
+  "description": "مصحف بسيط للحفظ والمراجعة ومتابعة التقدم.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f6f2",
-  "theme_color": "#155e4b",
+  "background_color": "#f4f3ed",
+  "theme_color": "#123f32",
   "icons": [
     {
       "src": "icon-192.png",
